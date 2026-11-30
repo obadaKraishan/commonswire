@@ -5,9 +5,11 @@ import csv
 import pytest
 
 from commonswire.evidence import (
+    Candidate,
     EvidencePaths,
     extract_evidence,
     fetch_evidence,
+    fetch_pages,
     license_links,
     normalize_link,
     page_texts,
@@ -214,3 +216,28 @@ def test_an_article_read_as_evidence_is_recorded_and_logged_by_its_id(tmp_path):
     before = len(t.calls)
     fetch_evidence(client, cands, paths, max_policy_pages=0, extra_urls={"examplenews": [story]})
     assert len(t.calls) == before
+
+
+def test_fetch_pages_reads_only_the_pages_given_once_each(tmp_path):
+    t = site()
+    client, _ = make_test_client(tmp_path, t)
+    paths = EvidencePaths(tmp_path, "2026-11-30")
+    cand = Candidate("examplenews", "examplenews", HOME, "news", ())
+    url = "https://news.example.org/republishing-guidelines/"
+    assert fetch_pages(client, cand, [url], paths, role="republishing") == {"ok": 1}
+    asked = [c[0] for c in t.calls]
+    assert asked == ["https://news.example.org/robots.txt", url]  # no homepage, no links
+    row = read_rows(tmp_path / "data" / "evidence" / "pages.csv")[0]
+    assert row["role"] == "republishing" and row["outcome"] == "ok"
+    assert len(read_rows(tmp_path / "data" / "evidence" / "robots.csv")) == 1
+    assert [f.name for f in snapshot_files(tmp_path, "examplenews")] == [
+        "01-republishing-guidelines.html"
+    ]
+    # A second call sends nothing and adds no row.
+    assert fetch_pages(client, cand, [url], paths) == {"already": 1}
+    assert len(t.calls) == 2
+    assert len(read_rows(tmp_path / "data" / "evidence" / "robots.csv")) == 1
+    # A refusal is recorded, not retried.
+    blocked = "https://news.example.org/terms-of-use/"
+    assert fetch_pages(client, cand, [blocked], paths) == {"blocked": 1}
+    assert [c[0] for c in t.calls].count(blocked) == 1

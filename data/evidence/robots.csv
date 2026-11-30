@@ -186,3 +186,5 @@ checked_on,source_id,host,robots_status,state,home_allowed,feed_allowed,wp_json_
 2026-11-17,altnews_hi,www.altnews.in,200,present,yes,yes,yes,,
 2026-11-17,balkandiskurs_bs,balkandiskurs.com,200,present,yes,yes,yes,,
 2026-11-17,wikinews_ru,ru.wikinews.org,200,present,yes,yes,yes,,
+2026-11-30,statesnewsroom,statesnewsroom.com,200,present,yes,yes,yes,,CCBot;GPTBot;ClaudeBot;anthropic-ai;Google-Extended;Bytespider
+2026-11-30,stateline,stateline.org,200,present,yes,yes,yes,,CCBot;GPTBot;ClaudeBot;anthropic-ai;Google-Extended;Bytespider

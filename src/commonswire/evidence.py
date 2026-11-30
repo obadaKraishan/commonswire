@@ -303,6 +303,47 @@ def fetch_evidence(
     return counts
 
 
+def fetch_pages(
+    client: PoliteClient,
+    cand: Candidate,
+    urls: list[str],
+    paths: EvidencePaths,
+    *,
+    role: str = "page",
+) -> dict[str, int]:
+    """Read exactly the pages given for one source, once each, and nothing else: robots.txt
+    first (one row in ``robots.csv``), then each address (one row in ``pages.csv``). No link is
+    followed and the homepage is not read unless it is listed. A page already recorded for the
+    same date is skipped, so a second call sends no request for it."""
+    pages_csv = paths.tracked / "pages.csv"
+    done = {
+        r["url"]
+        for r in read_rows(pages_csv)
+        if r["checked_on"] == paths.checked_on and r["source_id"] == cand.source_id
+    }
+    robots_done = any(
+        r["checked_on"] == paths.checked_on and r["source_id"] == cand.source_id
+        for r in read_rows(paths.tracked / "robots.csv")
+    )
+    if not robots_done:
+        _append(paths.tracked / "robots.csv", ROBOTS_FIELDS, [_robots_row(client, cand, paths)])
+    folder = paths.snapshots / cand.source_id
+    index = len(list(folder.glob("*"))) if folder.exists() else 0
+    counts: dict[str, int] = {}
+    for url in urls:
+        if url in done:
+            counts["already"] = counts.get("already", 0) + 1
+            continue
+        index += 1
+        row, _body = _fetch_page(client, cand, paths, role, url, index)
+        row.pop("_final_address", None)
+        _append(pages_csv, PAGE_FIELDS, [row])
+        done.add(url)
+        outcome = str(row["outcome"])
+        counts[outcome] = counts.get(outcome, 0) + 1
+    return counts
+
+
 def _robots_row(client: PoliteClient, cand: Candidate, paths: EvidencePaths) -> dict[str, object]:
     home = cand.homepage
     rule = client.robots(home)
