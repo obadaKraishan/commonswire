@@ -424,14 +424,21 @@ class PoliteClient:
         max_bytes: int = DEFAULT_MAX_BYTES,
         note: str = "",
         log_as: str = "",
+        headers: Mapping[str, str] | None = None,
     ) -> Response:
         """GET a URL politely. Raises :class:`Disallowed`, :class:`Blocked` or
         :class:`FetchError`.
 
         ``log_as`` is what the usage log records in place of the path, for every hop and
-        every retry of this request: the article's id when the URL is one article's page."""
+        every retry of this request: the article's id when the URL is one article's page.
+        ``headers`` adds request headers such as ``If-None-Match`` and ``If-Modified-Since``
+        (a conditional request); it can never replace the User-Agent or Accept."""
+        extra = dict(headers or {})
+        fixed = {"user-agent", "accept"} & {k.lower() for k in extra}
+        if fixed:
+            raise ValueError(f"{', '.join(sorted(fixed))} cannot be changed for a request")
         return self._send_following(
-            url, accept=accept, max_bytes=max_bytes, note=note, log_as=log_as
+            url, accept=accept, max_bytes=max_bytes, note=note, log_as=log_as, extra=extra
         )
 
     def _send_following(
@@ -443,6 +450,7 @@ class PoliteClient:
         max_bytes: int = DEFAULT_MAX_BYTES,
         note: str = "",
         log_as: str = "",
+        extra: Mapping[str, str] | None = None,
     ) -> Response:
         hops: list[str] = []
         current = url
@@ -450,7 +458,7 @@ class PoliteClient:
             if check_robots and not self.robots(current).allows(current):
                 raise Disallowed(current)
             raw = self._send_once(
-                current, accept=accept, max_bytes=max_bytes, note=note, log_as=log_as
+                current, accept=accept, max_bytes=max_bytes, note=note, log_as=log_as, extra=extra
             )
             if raw.status in (301, 302, 303, 307, 308) and _header(raw.headers, "Location"):
                 hops.append(current)
@@ -467,7 +475,14 @@ class PoliteClient:
         raise FetchError(f"{url} redirected more than {MAX_REDIRECTS} times")
 
     def _send_once(
-        self, url: str, *, accept: str, max_bytes: int, note: str, log_as: str = ""
+        self,
+        url: str,
+        *,
+        accept: str,
+        max_bytes: int,
+        note: str,
+        log_as: str = "",
+        extra: Mapping[str, str] | None = None,
     ) -> RawResponse:
         if self.cache is not None:
             saved = self.cache.get(url)
@@ -485,7 +500,7 @@ class PoliteClient:
         # None until this process has read the host's robots.txt: the pacer then waits the
         # crawl-delay another process last recorded.
         delay = (rule.crawl_delay() or 0.0) if rule else None
-        headers = {"User-Agent": USER_AGENT, "Accept": accept}
+        headers = {"User-Agent": USER_AGENT, "Accept": accept, **(extra or {})}
         attempt = 0
         error: Exception | None = None
         while True:

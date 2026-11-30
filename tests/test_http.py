@@ -403,3 +403,17 @@ def test_a_used_up_budget_at_robots_is_the_budget_not_a_block(tmp_path):
     with pytest.raises(BudgetExceeded):
         client.get("https://news.example.org/a")
     assert "news.example.org" not in client._robots
+
+
+def test_conditional_request_headers_are_sent_and_a_304_comes_back(tmp_path):
+    t = FakeTransport().add(f"{SITE}/robots.txt", (404, "")).add(f"{SITE}/feed", (304, ""))
+    client, _ = make_test_client(tmp_path, t, max_retries=0)
+    resp = client.get(f"{SITE}/feed", headers={"If-None-Match": '"v1"'})
+    assert resp.status == 304 and resp.body == b""
+    sent = dict(t.calls[-1][1])
+    assert sent["If-None-Match"] == '"v1"' and sent["User-Agent"].startswith("CommonsWire/")
+    with pytest.raises(ValueError, match="user-agent cannot be changed"):
+        client.get(f"{SITE}/feed", headers={"user-agent": "Other/1.0"})
+    # Without headers the request is exactly as before.
+    client.get(f"{SITE}/feed")
+    assert set(dict(t.calls[-1][1])) == {"User-Agent", "Accept"}
