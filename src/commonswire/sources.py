@@ -95,6 +95,9 @@ REASON_CODES: dict[str, str] = {
     "site_unavailable": "the site was not there to read (suspended or gone)",
     "statement_unread": "the license statement is in a language this project could not read "
     "with confidence (or shows a broken template), so the maintainer decides",
+    "written_permission_gated": "a NonCommercial or NoDerivatives license, and the publisher's "
+    "written permission to collect its stories for CommonsWire's gated companion dataset only, "
+    "whose users agree to research-only, noncommercial terms; never the open dataset",
 }
 #: The status each reason code goes with.
 CODE_STATUS: dict[str, str] = {
@@ -115,6 +118,7 @@ CODE_STATUS: dict[str, str] = {
     "refused_requests": "pending",
     "site_unavailable": "pending",
     "statement_unread": "pending",
+    "written_permission_gated": "include_gated",
 }
 
 QUOTE_FIELDS = ("quote_license", "quote_bulk", "quote_attribution", "quote_terms")
@@ -165,8 +169,18 @@ Kind = Literal[
 COLLECTED_KINDS = frozenset({"news", "fact-check"})
 Clause = Literal["allows", "silent", "forbids"]
 Robots = Literal["allows", "forbids", "none", "blocked"]
-Status = Literal["include", "pending", "exclude"]
-ACCESS = frozenset({"dump", "api", "feed", "sitemap", "listing"})
+#: ``include_gated``: collected only for the gated companion dataset (``commonswire.ncnd``),
+#: under a written permission; never collected by ``update`` and never in the open dataset.
+Status = Literal["include", "include_gated", "pending", "exclude"]
+#: The status of the sources the open dataset may hold.
+OPEN_STATUS = "include"
+GATED_STATUS = "include_gated"
+ACCESS = frozenset({"dump", "api", "feed", "rss", "sitemap", "listing"})
+#: The open points an ``include_gated`` row may keep: the written permission settles bulk use
+#: of a NonCommercial or NoDerivatives license, and the license may be stated by the network
+#: the outlet belongs to rather than quoted from the outlet's own pages.
+GATED_OPEN_POINTS = ("2: a NonCommercial", "1: no quote for the license")
+_PERMISSION_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 _LANG = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
@@ -402,6 +416,8 @@ def rule_problems(src: Source, today: date | None = None) -> list[str]:
                 out.append(str(exc))
         if not src.access:
             out.append("status is include: say how articles are collected in access")
+    elif src.status == GATED_STATUS:
+        out += _gated_problems(src, failed, open_)
     elif src.status == "exclude":
         if not src.reason:
             out.append("status is exclude: say why in reason")
@@ -415,6 +431,48 @@ def rule_problems(src: Source, today: date | None = None) -> list[str]:
             out.append(f"status is pending, but the source fails point {failed[0]}: exclude it")
         if "?" not in src.reason:
             out.append("status is pending: write the exact question to settle in reason")
+    return out
+
+
+def _gated_problems(src: Source, failed: list[str], open_: list[str]) -> list[str]:
+    """The rules of ``include_gated``: a NonCommercial or NoDerivatives license, a written
+    permission named with its date, the gated dataset named in ``reason``, a credit line, the
+    ``rss`` route, and no open point beyond :data:`GATED_OPEN_POINTS`."""
+    out: list[str] = []
+    if failed:
+        out.append(f"status is include_gated, but the source fails point {failed[0]}")
+    if src.license_family != "restricted":
+        out.append(
+            "status is include_gated: only a NonCommercial or NoDerivatives license belongs in "
+            "the gated companion (an open license goes to the open dataset as include)"
+        )
+    others = [p for p in open_ if not p.startswith(GATED_OPEN_POINTS)]
+    if others:
+        out.append(f"status is include_gated, but point {others[0]} (that makes it pending)")
+    reason = src.reason.lower()
+    if "written permission" not in reason or not _PERMISSION_DATE.search(src.reason):
+        out.append(
+            "status is include_gated: name the written permission and its date "
+            "(YYYY-MM-DD) in reason"
+        )
+    if "gated" not in reason:
+        out.append("status is include_gated: say in reason that it is for the gated dataset only")
+    if "rss" not in src.access:
+        out.append("status is include_gated: the route is the publisher's feed, access rss")
+    if not src.credit_line:
+        out.append("status is include_gated: give the credit_line every row must carry")
+    else:
+        try:
+            render_credit(
+                src.credit_line,
+                title="t",
+                authors=(),
+                source=src.name,
+                url="u",
+                license=src.license,
+            )
+        except ValueError as exc:
+            out.append(str(exc))
     return out
 
 
@@ -475,6 +533,10 @@ def reason_code_problems(src: Source) -> list[str]:
         "third_party_portal": (src.kind == "portal", "kind portal"),
         "rights_reserved": (src.license_family == "closed", "a license that reserves all rights"),
         "nc_or_nd": (
+            src.license_family == "restricted",
+            "a NonCommercial or NoDerivatives license",
+        ),
+        "written_permission_gated": (
             src.license_family == "restricted",
             "a NonCommercial or NoDerivatives license",
         ),

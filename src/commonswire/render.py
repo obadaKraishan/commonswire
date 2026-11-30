@@ -7,9 +7,10 @@ from collections.abc import Iterable
 
 from commonswire.sources import Source, license_label
 
-STATUS_ORDER = ("include", "pending", "exclude")
+STATUS_ORDER = ("include", "include_gated", "pending", "exclude")
 STATUS_TITLE = {
     "include": "Included",
+    "include_gated": "Included in the gated companion only (written permission)",
     "pending": "Pending: a question to settle first",
     "exclude": "Excluded",
 }
@@ -39,7 +40,13 @@ How the rule is read (rulings of 2026-11-13):
   allows the pages or feeds used.
 - (d) **Silence on bulk use** passes only under public domain, CC0, CC BY and CC BY-SA, where
   the license itself grants it. Under NonCommercial or NoDerivatives licenses and under bespoke
-  permissions, silence stays pending."""
+  permissions, silence stays pending.
+
+**include_gated** (the maintainer's decision of 2026-11-30): a NonCommercial or NoDerivatives
+source whose publisher gave written permission to use its stories in a gated dataset whose
+users agree to research-only, noncommercial terms. Its stories go only to CommonsWire's gated
+companion (`docs/nc-nd.md`), never to the open dataset, its Kaggle mirror or Zenodo; the weekly
+update never collects it, and the open release's checks fail on any of its rows."""
 
 
 def _quote(label: str, text: str) -> str:
@@ -110,7 +117,7 @@ def render_sources_md(
         "## Summary",
         "",
         f"{len(srcs)} sources checked: "
-        + ", ".join(f"{counts[k]} {k}" for k in STATUS_ORDER)
+        + ", ".join(f"{counts[k]} {k}" for k in STATUS_ORDER if counts[k] or k != "include_gated")
         + ".",
         "",
         "| Source | Kind | License | Bulk | Robots | Terms | Tracking | Status |",
