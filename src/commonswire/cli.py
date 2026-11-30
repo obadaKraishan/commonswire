@@ -129,7 +129,9 @@ def cmd_sources_check(args: argparse.Namespace) -> int:
         print(f"problem: {msg}")
     counts = Counter(s.status for s in sources)
     summary = ", ".join(
-        f"{counts[k]} {k}" for k in ("include", "include_gated", "pending", "exclude")
+        f"{counts[k]} {k}"
+        for k in ("include", "include_gated", "pending", "exclude")
+        if counts[k] or k != "include_gated"
     )
     print(f"{args.sources}: {len(sources)} sources ({summary}), {len(problems)} problems")
     return 0 if not problems else 1
@@ -1655,6 +1657,151 @@ def cmd_update_route(args: argparse.Namespace) -> int:
     return 0 if upd["status"] == "updated" else 3
 
 
+# ---- the gated companion (commonswire.ncnd) ----
+
+
+def _ncnd_store(args: argparse.Namespace):  # type: ignore[no-untyped-def]
+    from commonswire.ncnd import Store
+
+    root = Path(args.root)
+    return Store(Path(args.store) if args.store else root / "data" / "nc-nd")
+
+
+def _ncnd_registry(args: argparse.Namespace):  # type: ignore[no-untyped-def]
+    from commonswire.sources import load_sources
+
+    return load_sources(Path(args.root) / "data" / "sources.csv")
+
+
+def cmd_ncnd_feeds(args: argparse.Namespace) -> int:
+    import hashlib
+
+    from commonswire.ncnd import feeds_from_page, write_feeds
+
+    page = Path(args.page)
+    html = page.read_text(encoding="utf-8", errors="replace")
+    use = {}
+    for item in args.use or []:
+        sid, _, url = item.partition("=")
+        if not url:
+            print(f"--use needs SOURCE_ID=URL, got {item!r}", file=sys.stderr)
+            return 2
+        use[sid] = url
+    entries, problems = feeds_from_page(html, _ncnd_registry(args), use)
+    store = _ncnd_store(args)
+    sha = hashlib.sha256(page.read_bytes()).hexdigest()
+    write_feeds(store, entries, page_sha256=sha, read_on=args.read_on)
+    from collections import Counter
+
+    kinds = Counter(e.kind for e in entries)
+    print(f"{len(entries)} feeds: " + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
+    noted = [e for e in entries if e.note]
+    for e in noted:
+        print(f"note: {e.source_id}: {e.note}")
+    for msg in problems:
+        print(f"not taken: {msg}")
+    print(f"written: {store.feeds_path}")
+    return 0 if not problems else 1
+
+
+def cmd_ncnd_pull(args: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+
+    from commonswire.ncnd import NcNdError, make_pull_client, pull
+
+    store = _ncnd_store(args)
+    try:
+        registry = _ncnd_registry(args)
+        n_feeds = len(store.feeds())
+    except (OSError, ValueError, NcNdError) as exc:
+        print(f"can't pull: {exc}", file=sys.stderr)
+        return 2
+    client = make_pull_client(
+        store, byte_budget=args.max_mb * 1024 * 1024, request_budget=3 * n_feeds + 5
+    )
+    res = pull(
+        store,
+        registry,
+        client,
+        now=datetime.now(timezone.utc),
+        day=args.day or _today(),
+        say=(lambda msg: print(msg, flush=True)) if args.verbose else (lambda _msg: None),
+    )
+    print(res.line())
+    return {"done": 0, "stopped": 3, "latched": 3, "already": 4}[res.status]
+
+
+def cmd_ncnd_build(args: argparse.Namespace) -> int:
+    from commonswire.ncnd import NcNdError, build
+
+    store = _ncnd_store(args)
+    out = Path(args.out) if args.out else store.release(args.version)
+    try:
+        manifest = build(
+            store, Path(args.root) / "data" / "sources.csv", _ncnd_registry(args), args.version, out
+        )
+    except (NcNdError, ValueError) as exc:
+        print(f"can't build: {exc}", file=sys.stderr)
+        return 2
+    left = ", ".join(f"{k} {v}" for k, v in manifest["left_out"].items()) or "none"
+    print(
+        f"{args.version}: {manifest['rows']} rows from {len(manifest['rows_by_source'])} sources; "
+        f"left out: {left}; third-party dropped {manifest['third_party_dropped']}; written {out}"
+    )
+    return 0
+
+
+def cmd_ncnd_check(args: argparse.Namespace) -> int:
+    from commonswire.ncnd import check
+
+    store = _ncnd_store(args)
+    out = Path(args.path) if args.path else store.release(args.version)
+    if not (out / "manifest.json").exists():
+        print(f"no version at {out}", file=sys.stderr)
+        return 2
+    problems = check(store, out, _ncnd_registry(args))
+    for msg in problems:
+        print(f"check failed: {msg}")
+    print(f"nc-nd {args.version}: " + ("all checks passed" if not problems else "problems found"))
+    return 1 if problems else 0
+
+
+def cmd_ncnd_status(args: argparse.Namespace) -> int:
+    from collections import Counter
+
+    store = _ncnd_store(args)
+    state = store.state()
+    stories = store.stories()
+    status = Counter(r["status"] for r in stories.values())
+    print(
+        f"last pull {state.get('last_pull_day')}; refusal "
+        f"{'SET on ' + state['refusal']['day'] if state.get('refusal') else 'none'}; "
+        f"{len(stories)} stories ({', '.join(f'{k} {v}' for k, v in sorted(status.items()))}); "
+        f"{len(store.third_party_ids())} third-party ids; {len(store.takedowns())} taken down"
+    )
+    return 0
+
+
+def cmd_ncnd_clear(args: argparse.Namespace) -> int:
+    from commonswire.ncnd import NcNdError, clear_refusal
+
+    try:
+        refusal = clear_refusal(_ncnd_store(args), note=args.note, day=_today())
+    except NcNdError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(f"cleared the refusal of {refusal['day']} ({refusal['reason']})")
+    return 0
+
+
+def cmd_ncnd_robots(args: argparse.Namespace) -> int:
+    from commonswire.ncnd import robots_evidence
+
+    n = robots_evidence(_ncnd_store(args), Path(args.root), _ncnd_registry(args), args.day)
+    print(f"{n} robots.txt rows added to data/evidence/robots.csv for {args.day}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="commonswire",
@@ -1870,6 +2017,46 @@ def build_parser() -> argparse.ArgumentParser:
     by.add_argument("--run", default=_today())
     by.add_argument("--sources", default=str(repo_root() / "data" / "sources.csv"))
     by.set_defaults(func=cmd_bylines)
+
+    nc = sub.add_parser(
+        "nc-nd", help="the gated companion: feeds, the daily pull, build and check (docs/nc-nd.md)"
+    )
+    nc_sub = nc.add_subparsers(dest="ncnd_command", metavar="STEP", required=True)
+
+    def _with_store(p: argparse.ArgumentParser) -> argparse.ArgumentParser:
+        p.add_argument("--store", help="the companion's store (default: data/nc-nd)")
+        return p
+
+    nf = _with_store(nc_sub.add_parser("feeds", help="the feed list from the saved feeds page"))
+    nf.add_argument("--page", required=True, help="the saved feeds page (HTML)")
+    nf.add_argument("--read-on", required=True, help="the day the page was read")
+    nf.add_argument("--use", action="append", help="SOURCE_ID=URL: an address decided by hand")
+    nf.set_defaults(func=cmd_ncnd_feeds)
+    npull = _with_store(nc_sub.add_parser("pull", help="the day's pull: each feed once"))
+    npull.add_argument("--max-mb", type=int, default=50, help="stop after this many megabytes")
+    npull.add_argument("--day", help="the pull's local day (default: today)")
+    npull.add_argument("--verbose", action="store_true", help="print each feed as it is asked")
+    npull.set_defaults(func=cmd_ncnd_pull)
+    nb = _with_store(nc_sub.add_parser("build", help="write one version from the store"))
+    nb.add_argument("--version", required=True)
+    nb.add_argument("--out", help="the version's folder (default: STORE/release/VERSION)")
+    nb.set_defaults(func=cmd_ncnd_build)
+    nk = _with_store(nc_sub.add_parser("check", help="check a written version"))
+    nk.add_argument("--version", required=True)
+    nk.add_argument("--path", help="the version's folder (default: STORE/release/VERSION)")
+    nk.set_defaults(func=cmd_ncnd_check)
+    ns = _with_store(nc_sub.add_parser("status", help="the store in counts"))
+    ns.set_defaults(func=cmd_ncnd_status)
+    nr = _with_store(
+        nc_sub.add_parser("clear-refusal", help="clear the refusal latch (after looking)")
+    )
+    nr.add_argument("--note", required=True, help="what was checked, and with whom")
+    nr.set_defaults(func=cmd_ncnd_clear)
+    nrob = _with_store(
+        nc_sub.add_parser("robots-evidence", help="the pull's robots.txt answers into evidence")
+    )
+    nrob.add_argument("--day", required=True)
+    nrob.set_defaults(func=cmd_ncnd_robots)
 
     rel = sub.add_parser("release", help="build and check a dataset version (no requests)")
     rel_sub = rel.add_subparsers(dest="release_command", metavar="STEP", required=True)
