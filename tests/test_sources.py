@@ -282,7 +282,10 @@ def test_an_unknown_reason_code_is_a_field_error(tmp_path):
 
 def test_every_code_has_a_status_and_a_description():
     assert set(CODE_STATUS) == set(REASON_CODES)
-    assert set(CODE_STATUS.values()) == {"include", "pending", "exclude"}
+    assert set(CODE_STATUS.values()) == {"include", "include_gated", "pending", "exclude"}
+    assert [c for c, s in CODE_STATUS.items() if s == "include_gated"] == [
+        "written_permission_gated"
+    ]
     assert [c for c, s in CODE_STATUS.items() if s == "include"] == [
         "license_allows",
         "released_with_english",
@@ -405,3 +408,56 @@ def test_the_credit_line_names_translators_set_off_by_commas():
     )
     assert "by S, translated by B," in render_credit(gv, authors=(), translators=("B",), **kw)
     assert render_credit("{title}, {source}", authors=("A",), translators=("B",), **kw) == "T, S"
+
+
+def gated_row(**over):
+    base = {
+        "license": "CC-BY-NC-ND-4.0",
+        "license_url": "https://news.example.org/republish/",
+        "quote_license": "",
+        "quote_bulk": "",
+        "bulk_clause": "silent",
+        "access": "rss",
+        "status": "include_gated",
+        "reason_code": "written_permission_gated",
+        "reason": "Used with the publisher's written permission of 2026-11-23, in the gated "
+        "companion dataset only.",
+    }
+    base.update(over)
+    return row(**base)
+
+
+def test_a_gated_row_with_its_permission_passes():
+    src = parse_row(gated_row())
+    assert rule_problems(src, TODAY) == []
+    assert reason_code_problems(src) == []
+
+
+@pytest.mark.parametrize(
+    ("over", "message"),
+    [
+        ({"license": "CC-BY-4.0"}, "only a NonCommercial or NoDerivatives license"),
+        ({"reason": "Used in the gated companion only."}, "name the written permission"),
+        ({"reason": "Written permission of 2026-11-23."}, "for the gated dataset only"),
+        ({"access": "feed"}, "access rss"),
+        ({"credit_line": ""}, "give the credit_line"),
+        ({"credit_line": "{nope}"}, "unknown placeholder"),
+        ({"third_party_rule": ""}, "point 4"),
+        ({"bulk_clause": "forbids", "quote_bulk": "No bulk use."}, "fails point 2"),
+    ],
+)
+def test_gated_rules(over, message):
+    out = rule_problems(parse_row(gated_row(**over)), TODAY)
+    assert any(message in p for p in out), out
+
+
+def test_the_gated_code_needs_its_status_and_a_restricted_license():
+    src = parse_row(gated_row(status="pending", reason="Which dataset?"))
+    assert any("goes with status include_gated" in p for p in reason_code_problems(src))
+    src = parse_row(gated_row(license="CC-BY-4.0"))
+    assert any("needs a NonCommercial" in p for p in reason_code_problems(src))
+
+
+def test_an_nc_nd_row_is_still_not_include():
+    out = rule_problems(parse_row(gated_row(status="include", reason_code="license_allows")), TODAY)
+    assert any("status is include, but point 2" in p for p in out)
