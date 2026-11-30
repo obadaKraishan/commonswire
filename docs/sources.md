@@ -31,9 +31,15 @@ How the rule is read (rulings of 2026-11-13):
   the license itself grants it. Under NonCommercial or NoDerivatives licenses and under bespoke
   permissions, silence stays pending.
 
+**include_gated** (the maintainer's decision of 2026-11-30): a NonCommercial or NoDerivatives
+source whose publisher gave written permission to use its stories in a gated dataset whose
+users agree to research-only, noncommercial terms. Its stories go only to CommonsWire's gated
+companion (`docs/nc-nd.md`), never to the open dataset, its Kaggle mirror or Zenodo; the weekly
+update never collects it, and the open release's checks fail on any of its rows.
+
 ## Summary
 
-151 sources checked: 69 include, 65 pending, 17 exclude.
+186 sources checked: 69 include, 41 include_gated, 59 pending, 17 exclude.
 
 | Source | Kind | License | Bulk | Robots | Terms | Tracking | Status |
 |---|---|---|---|---|---|---|---|
@@ -106,17 +112,55 @@ How the rule is read (rulings of 2026-11-13):
 | Wikinews (ru) | news | CC BY 2.5 | silent | allows | silent | no | include (`license_allows`) |
 | Wikinews (sv) | news | CC BY 2.5 | silent | allows | silent | no | include (`license_allows`) |
 | Wikinews (zh) | news | CC BY 2.5 | silent | allows | silent | no | include (`license_allows`) |
+| Alabama Reflector | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Alaska Beacon | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Arizona Mirror | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Arkansas Advocate | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Colorado Newsline | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Daily Montanan | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Florida Phoenix | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Georgia Recorder | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Idaho Capital Sun | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Indiana Capital Chronicle | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Iowa Capital Dispatch | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Kansas Reflector | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Kentucky Lantern | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Louisiana Illuminator | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Maine Morning Star | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Maryland Matters | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Michigan Advance | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Minnesota Reformer | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Missouri Independent | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Nebraska Examiner | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Nevada Current | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| New Hampshire Bulletin | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| New Jersey Monitor | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| North Carolina Newsline | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| North Dakota Monitor | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Ohio Capital Journal | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Oklahoma Voice | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Oregon Capital Chronicle | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Pennsylvania Capital Star | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Rhode Island Current | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Source New Mexico | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| South Carolina Daily Gazette | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| South Dakota Searchlight | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Stateline | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| States Newsroom D.C. Bureau | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Tennessee Lookout | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Utah News Dispatch | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Virginia Mercury | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Washington State Standard | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| West Virginia Watch | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
+| Wisconsin Examiner | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | include_gated (`written_permission_gated`) |
 | Agenzia Fides | church-agency | CC BY 4.0 | silent | allows | silent | no | pending (`third_party_unclear`) |
 | Agência Brasil | state-agency | NOASSERTION | silent | allows | silent | no | pending (`no_license`) |
 | Al-Jumhuriya | news | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
 | Alt News (Hindi) | fact-check | CC BY 3.0 | silent | allows | silent | no | pending (`conflicting_statements`) |
-| Arizona Mirror (States Newsroom) | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | Caravanserai | state-agency | NOASSERTION | silent | allows | silent | no | pending (`site_unavailable`) |
 | Chalkbeat | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | Democracy Now! | news | CC BY-NC-ND 3.0 US | silent | allows | silent | no | pending (`nc_or_nd`) |
 | DOD News | official | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
-| Florida Phoenix (States Newsroom) | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
-| Georgia Recorder (States Newsroom) | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | Global Voices (am) | news | CC BY 3.0 | silent | allows | silent | no | pending (`statement_unread`) |
 | Global Voices (ig) | news | CC BY 3.0 | silent | allows | silent | no | pending (`statement_unread`) |
 | Global Voices (sat) | news | CC BY 3.0 | silent | allows | silent | no | pending (`statement_unread`) |
@@ -124,7 +168,6 @@ How the rule is read (rulings of 2026-11-13):
 | Healthbeat | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | KFF Health News | news | CC BY-NC-ND 4.0 | allows | allows | silent | no | pending (`nc_or_nd`) |
 | Liberty TV Radio | news | CC BY-SA 4.0 | silent | allows | silent | no | pending (`conflicting_statements`) |
-| Maryland Matters | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | Meduza (English) | news | CC BY 4.0 | silent | allows | silent | no | pending (`partial_license`) |
 | Mekong Eye | news | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
 | Minority Africa | news | NOASSERTION | silent | allows | silent | no | pending (`no_license`) |
@@ -132,14 +175,12 @@ How the rule is read (rulings of 2026-11-13):
 | Mongabay | news | CC BY-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | NASA News | official | Public domain | silent | allows | silent | no | pending (`partial_license`) |
 | New Canadian Media | news | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
-| Ohio Capital Journal (States Newsroom) | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | Oxpeckers | news | CC BY-SA 4.0 | silent | allows | silent | no | pending (`third_party_unclear`) |
 | Pakistan Forward | state-agency | NOASSERTION | silent | allows | silent | no | pending (`site_unavailable`) |
 | PanARMENIAN.Net | news | CC BY 4.0 | silent | none | silent | no | pending (`conflicting_statements`) |
 | Project Multatuli | news | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
 | Propastop | fact-check | CC BY-SA 3.0 | silent | allows | silent | no | pending (`partial_license`) |
 | South Dakota News Watch | news | CC BY-SA 4.0 | silent | allows | silent | no | pending (`extra_conditions`) |
-| Stateline | news | CC BY-NC-ND 4.0 | silent | allows | silent | no | pending (`nc_or_nd`) |
 | States Newsroom | news | NOASSERTION | allows | allows | silent | no | pending (`no_license`) |
 | Tasnim News Agency (English) | state-agency | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
 | The 19th | news | NOASSERTION | silent | blocked | silent | no | pending (`refused_requests`) |
@@ -960,6 +1001,465 @@ News, INTL, zh. Home: <https://zh.wikinews.org/>. Checked on 2026-11-17.
 - **Status: include.** Reason code `license_allows`. Its copyright page dates its licenses (answer 3c, 2026-11-23): CC BY 2.5 before 2025-01-30; CC BY 4.0 from 2025-01-30; each article takes the license of its creation date (its first revision), and an article the table does not place is held and counted.
 - **Notes:** An edition of Wikinews, closed: 'The Wikimedia Foundation's Board of Trustees has decided to close all Wikinews projects. From 4 May, Wikinews sites will become read-only' (the English site notice, read 2026-11-17). Its articles come from its dump: latest pages-articles 33,815,460 bytes compressed. Copyright page read: yes.
 
+## Included in the gated companion only (written permission)
+
+### Alabama Reflector (`alabamareflector`)
+
+News, US, en. Home: <https://alabamareflector.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://alabamareflector.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Alaska Beacon (`alaskabeacon`)
+
+News, US, en. Home: <https://alaskabeacon.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://alaskabeacon.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Arizona Mirror (`azmirror`)
+
+News, US, en. Home: <https://azmirror.com/>. Checked on 2026-11-13.
+
+- **License:** CC BY-NC-ND 4.0 (<https://azmirror.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Credit asked:** "You must give Arizona Mirror credit, including https://azmirror.com and author."
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page Not pursued for version 1 (maintainer's decision, 2026-11-13). Moved to include_gated on 2026-11-30 (written permission of 2026-11-23). The feeds page lists its feed at a mistyped host (azamirror.com); the page's own rule ([web address]/feed/localFeed) with this web address is used.
+
+### Arkansas Advocate (`arkansasadvocate`)
+
+News, US, en. Home: <https://arkansasadvocate.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://arkansasadvocate.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Colorado Newsline (`coloradonewsline`)
+
+News, US, en. Home: <https://coloradonewsline.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://coloradonewsline.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Daily Montanan (`dailymontanan`)
+
+News, US, en. Home: <https://dailymontanan.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://dailymontanan.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Florida Phoenix (`floridaphoenix`)
+
+News, US, en. Home: <https://floridaphoenix.com/>. Checked on 2026-11-13.
+
+- **License:** CC BY-NC-ND 4.0 (<https://floridaphoenix.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Credit asked:** "You must give Florida Phoenix credit, including https://floridaphoenix.com and author."
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page Not pursued for version 1 (maintainer's decision, 2026-11-13). Moved to include_gated on 2026-11-30 (written permission of 2026-11-23).
+
+### Georgia Recorder (`georgiarecorder`)
+
+News, US, en. Home: <https://georgiarecorder.com/>. Checked on 2026-11-13.
+
+- **License:** CC BY-NC-ND 4.0 (<https://georgiarecorder.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Credit asked:** "You must give Georgia Recorder credit, including https://georgiarecorder.com and author."
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page Not pursued for version 1 (maintainer's decision, 2026-11-13). Moved to include_gated on 2026-11-30 (written permission of 2026-11-23).
+
+### Idaho Capital Sun (`idahocapitalsun`)
+
+News, US, en. Home: <https://idahocapitalsun.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://idahocapitalsun.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Indiana Capital Chronicle (`indianacapitalchronicle`)
+
+News, US, en. Home: <https://indianacapitalchronicle.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://indianacapitalchronicle.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Iowa Capital Dispatch (`iowacapitaldispatch`)
+
+News, US, en. Home: <https://iowacapitaldispatch.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://iowacapitaldispatch.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Kansas Reflector (`kansasreflector`)
+
+News, US, en. Home: <https://kansasreflector.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://kansasreflector.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Kentucky Lantern (`kentuckylantern`)
+
+News, US, en. Home: <https://kentuckylantern.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://kentuckylantern.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Louisiana Illuminator (`lailluminator`)
+
+News, US, en. Home: <https://lailluminator.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://lailluminator.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Maine Morning Star (`mainemorningstar`)
+
+News, US, en. Home: <https://mainemorningstar.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://mainemorningstar.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Maryland Matters (`marylandmatters`)
+
+News, US, en. Home: <https://marylandmatters.org/>. Checked on 2026-11-13.
+
+- **License:** CC BY-NC-ND 4.0 (<https://marylandmatters.org/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Credit asked:** "You must give Maryland Matters credit, including https://marylandmatters.org and author."
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page; part of States Newsroom (its pages say so); it asks, but does not require, a States Newsroom footer on republished articles Not pursued for version 1 (maintainer's decision, 2026-11-13). Moved to include_gated on 2026-11-30 (written permission of 2026-11-23).
+
+### Michigan Advance (`michiganadvance`)
+
+News, US, en. Home: <https://michiganadvance.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://michiganadvance.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Minnesota Reformer (`minnesotareformer`)
+
+News, US, en. Home: <https://minnesotareformer.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://minnesotareformer.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Missouri Independent (`missouriindependent`)
+
+News, US, en. Home: <https://missouriindependent.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://missouriindependent.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Nebraska Examiner (`nebraskaexaminer`)
+
+News, US, en. Home: <https://nebraskaexaminer.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://nebraskaexaminer.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Nevada Current (`nevadacurrent`)
+
+News, US, en. Home: <https://nevadacurrent.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://nevadacurrent.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### New Hampshire Bulletin (`newhampshirebulletin`)
+
+News, US, en. Home: <https://newhampshirebulletin.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://newhampshirebulletin.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### New Jersey Monitor (`newjerseymonitor`)
+
+News, US, en. Home: <https://newjerseymonitor.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://newjerseymonitor.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### North Carolina Newsline (`ncnewsline`)
+
+News, US, en. Home: <https://ncnewsline.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://ncnewsline.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### North Dakota Monitor (`northdakotamonitor`)
+
+News, US, en. Home: <https://northdakotamonitor.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://northdakotamonitor.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Ohio Capital Journal (`ohiocapitaljournal`)
+
+News, US, en. Home: <https://ohiocapitaljournal.com/>. Checked on 2026-11-13.
+
+- **License:** CC BY-NC-ND 4.0 (<https://ohiocapitaljournal.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Credit asked:** "You must give Ohio Capital Journal credit, including https://ohiocapitaljournal.com and author."
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page; a saved partner story from The 19th sits outside /repub/, so the byline and the 'originally reported by' line, not the URL alone, must be used to drop partner copy Not pursued for version 1 (maintainer's decision, 2026-11-13). Moved to include_gated on 2026-11-30 (written permission of 2026-11-23).
+
+### Oklahoma Voice (`oklahomavoice`)
+
+News, US, en. Home: <https://oklahomavoice.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://oklahomavoice.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Oregon Capital Chronicle (`oregoncapitalchronicle`)
+
+News, US, en. Home: <https://oregoncapitalchronicle.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://oregoncapitalchronicle.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom. Its feed address was decided by the maintainer (the page's link is broken).
+
+### Pennsylvania Capital Star (`penncapitalstar`)
+
+News, US, en. Home: <https://penncapital-star.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://penncapital-star.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Rhode Island Current (`rhodeislandcurrent`)
+
+News, US, en. Home: <https://rhodeislandcurrent.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://rhodeislandcurrent.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Source New Mexico (`sourcenm`)
+
+News, US, en. Home: <https://sourcenm.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://sourcenm.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### South Carolina Daily Gazette (`scdailygazette`)
+
+News, US, en. Home: <https://scdailygazette.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://scdailygazette.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### South Dakota Searchlight (`southdakotasearchlight`)
+
+News, US, en. Home: <https://southdakotasearchlight.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://southdakotasearchlight.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Stateline (`stateline`)
+
+News, US, en. Home: <https://stateline.org/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://stateline.org/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Credit asked:** "You must give Stateline credit, including https://stateline.org and author."
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page; the national desk of States Newsroom; the home page carries a Ford Foundation series marked 'SPONSORED COMMENTARY' ('This is sponsored content'), which is left out Not pursued for version 1 (maintainer's decision, 2026-11-13). Moved to include_gated on 2026-11-30 (written permission of 2026-11-23).
+
+### States Newsroom D.C. Bureau (`statesnewsroom_dc`)
+
+News, US, en. Home: <https://www.newsfromthestates.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://statesnewsroom.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** The feeds page lists a feed of the network's Washington, D.C., Bureau; stories from other outlets (an address on no newsroom's host, under /repub/, or with an 'originally published by' note) are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** The network's Washington, D.C., Bureau; its feed, listed on the feeds page (read 2026-11-30) under 'D.C. Bureau feed', is served by News From The States, the network's national site. The network's republishing guidelines ask credit to 'either the specific newsroom, or News From The States, including the web address and author' (read 2026-11-13). Its license is the network's CC BY-NC-ND 4.0, under the written permission.
+
+### Tennessee Lookout (`tennesseelookout`)
+
+News, US, en. Home: <https://tennesseelookout.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://tennesseelookout.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Utah News Dispatch (`utahnewsdispatch`)
+
+News, US, en. Home: <https://utahnewsdispatch.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://utahnewsdispatch.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Virginia Mercury (`virginiamercury`)
+
+News, US, en. Home: <https://virginiamercury.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://virginiamercury.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Washington State Standard (`washingtonstatestandard`)
+
+News, US, en. Home: <https://washingtonstatestandard.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://washingtonstatestandard.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### West Virginia Watch (`westvirginiawatch`)
+
+News, US, en. Home: <https://westvirginiawatch.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://westvirginiawatch.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
+### Wisconsin Examiner (`wisconsinexaminer`)
+
+News, US, en. Home: <https://wisconsinexaminer.com/>. Checked on 2026-11-30.
+
+- **License:** CC BY-NC-ND 4.0 (<https://wisconsinexaminer.com/republishing-guidelines/>)
+- **Bulk or automatic reuse:** silent
+- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
+- **Third-party material:** Its feed ([web address]/feed/localFeed) carries the newsroom's own republishable stories, without partner or wire stories or the D.C. and national teams' stories (States Newsroom, 2026-11-27, and its feeds page); stories from other outlets sit under /repub/ or carry an 'originally published by' note and are left out
+- **Status: include_gated.** Reason code `written_permission_gated`. Used with States Newsroom's written permission of 2026-11-23, on the condition that its stories are kept in a gated dataset whose users agree to research-only, noncommercial terms: collected only for CommonsWire's gated companion (obadakr/commonswire-nc-nd), never for the open dataset.
+- **Notes:** States Newsroom newsroom, listed on the network's feeds page (read 2026-11-30). Its own pages were not read in this session (the collection promise allows the feeds page, each host's robots.txt and one republishing page); the license is the network's CC BY-NC-ND 4.0, as stated on Stateline's republishing page (read 2026-11-30) and on six newsrooms' pages (read 2026-11-13), and the written permission covers every newsroom.
+
 ## Pending: a question to settle first
 
 ### Agenzia Fides (`fides`)
@@ -1007,18 +1507,6 @@ Fact-check, IN, hi. Home: <https://www.altnews.in/hindi/>. Checked on 2026-11-17
 - **Status: pending.** Reason code `conflicting_statements`. Its footer says 'licensed under CC BY 3.0' and also 'All rights reserved' (gloss of 'सर्वाधिकार सुरक्षित'), with no license link. Which one holds for its articles? Answer 3d (2026-11-23): stays pending; nobody is contacted.
 - **Notes:** The Hindi edition of Alt News, linked from https://www.altnews.in/ as 'हिंदी'. (gloss) '© 2026 Alt News. All rights reserved. Pravda Media Foundation ... licensed under CC BY 3.0'. Its API lists 5180 posts (2017-04-02 to 2026-11-13).
 
-### Arizona Mirror (States Newsroom) (`azmirror`)
-
-News, US, en. Home: <https://azmirror.com/>. Checked on 2026-11-13.
-
-- **License:** CC BY-NC-ND 4.0 (<https://azmirror.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
-- **Bulk or automatic reuse:** silent
-- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
-- **Credit asked:** "You must give Arizona Mirror credit, including https://azmirror.com and author."
-- **Third-party material:** Stories from other States Newsroom sites (such as Stateline) sit under /repub/ in the URL; partner stories (such as The 19th) name the partner in the byline and carry an 'originally reported by' line; the outlet's /feed/localFeed carries its own republishable stories
-- **Status: pending.** Reason code `nc_or_nd`. Arizona Mirror's own pages name CC BY-NC-ND 4.0 and are silent on bulk or automatic republishing (no 'individually' clause, no pixel requirement); does the States Newsroom RSS page (statesnewsroom.com/rss-feeds/), which invites republishers to ingest each outlet's /feed/localFeed, settle bulk use, and is a NonCommercial-NoDerivatives license acceptable for the corpus?
-- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page Not pursued for version 1 (maintainer's decision, 2026-11-13).
-
 ### Caravanserai (`caravanserai`)
 
 State-agency, INTL, en. Home: <https://central.asia-news.com/en_GB/>. Checked on 2026-11-16.
@@ -1064,30 +1552,6 @@ Official, US, en. Home: <https://www.defense.gov/News/>. Checked on 2026-11-16.
 - **Third-party material:** not stated
 - **Status: pending.** Reason code `refused_requests`. defense.gov answered 403 to robots.txt, so the project client read no page there; could the maintainer read the site's copyright or privacy-and-security notice in a browser and confirm that DOD News text is public domain or free to copy and distribute, with no terms against automated collection?
 - **Notes:** An official US government source. robots.txt answered 403, so every page is refused by the client; nothing was saved. Search results show defense.gov pages now titled 'Department of War'. Not pursued for version 1 (maintainer's decision, 2026-11-13). robots.txt answered 403 again on 2026-11-16.
-
-### Florida Phoenix (States Newsroom) (`floridaphoenix`)
-
-News, US, en. Home: <https://floridaphoenix.com/>. Checked on 2026-11-13.
-
-- **License:** CC BY-NC-ND 4.0 (<https://floridaphoenix.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
-- **Bulk or automatic reuse:** silent
-- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
-- **Credit asked:** "You must give Florida Phoenix credit, including https://floridaphoenix.com and author."
-- **Third-party material:** Stories from other States Newsroom sites (such as Stateline) sit under /repub/ in the URL; partner stories (such as The 19th) name the partner in the byline and carry an 'originally reported by' line; the outlet's /feed/localFeed carries its own republishable stories
-- **Status: pending.** Reason code `nc_or_nd`. Florida Phoenix's own pages name CC BY-NC-ND 4.0 and are silent on bulk or automatic republishing (no 'individually' clause, no pixel requirement); does the States Newsroom RSS page (statesnewsroom.com/rss-feeds/), which invites republishers to ingest each outlet's /feed/localFeed, settle bulk use, and is a NonCommercial-NoDerivatives license acceptable for the corpus?
-- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page Not pursued for version 1 (maintainer's decision, 2026-11-13).
-
-### Georgia Recorder (States Newsroom) (`georgiarecorder`)
-
-News, US, en. Home: <https://georgiarecorder.com/>. Checked on 2026-11-13.
-
-- **License:** CC BY-NC-ND 4.0 (<https://georgiarecorder.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
-- **Bulk or automatic reuse:** silent
-- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
-- **Credit asked:** "You must give Georgia Recorder credit, including https://georgiarecorder.com and author."
-- **Third-party material:** Stories from other States Newsroom sites (such as Stateline) sit under /repub/ in the URL; partner stories (such as The 19th) name the partner in the byline and carry an 'originally reported by' line; the outlet's /feed/localFeed carries its own republishable stories
-- **Status: pending.** Reason code `nc_or_nd`. Georgia Recorder's own pages name CC BY-NC-ND 4.0 and are silent on bulk or automatic republishing (no 'individually' clause, no pixel requirement); does the States Newsroom RSS page (statesnewsroom.com/rss-feeds/), which invites republishers to ingest each outlet's /feed/localFeed, settle bulk use, and is a NonCommercial-NoDerivatives license acceptable for the corpus?
-- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page Not pursued for version 1 (maintainer's decision, 2026-11-13).
 
 ### Global Voices (am) (`globalvoices_am`)
 
@@ -1167,18 +1631,6 @@ News, NG, en. Home: <https://libertytvradio.com/>. Checked on 2026-11-16.
 - **Third-party material:** not stated
 - **Status: pending.** Reason code `conflicting_statements`. An article page's sidebar says 'This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License', while every footer says '© 2025 Liberty TV/Radio. All Rights Reserved.' and the home page names no license: which statement governs, and how would wire stories be told apart?
 - **Notes:** the CC BY-SA 4.0 line is a sidebar widget on article pages only; robots.txt disallows wp-json; no terms page found Not pursued for version 1 (maintainer's decision, 2026-11-13). Re-read on 2026-11-16: the quoted words are unchanged.
-
-### Maryland Matters (`marylandmatters`)
-
-News, US, en. Home: <https://marylandmatters.org/>. Checked on 2026-11-13.
-
-- **License:** CC BY-NC-ND 4.0 (<https://marylandmatters.org/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
-- **Bulk or automatic reuse:** silent
-- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
-- **Credit asked:** "You must give Maryland Matters credit, including https://marylandmatters.org and author."
-- **Third-party material:** Stories from other States Newsroom sites (such as Stateline) sit under /repub/ in the URL; partner stories (such as The 19th) name the partner in the byline and carry an 'originally reported by' line; the outlet's /feed/localFeed carries its own republishable stories
-- **Status: pending.** Reason code `nc_or_nd`. Maryland Matters's own pages name CC BY-NC-ND 4.0 and are silent on bulk or automatic republishing (no 'individually' clause, no pixel requirement); does the States Newsroom RSS page (statesnewsroom.com/rss-feeds/), which invites republishers to ingest each outlet's /feed/localFeed, settle bulk use, and is a NonCommercial-NoDerivatives license acceptable for the corpus?
-- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page; part of States Newsroom (its pages say so); it asks, but does not require, a States Newsroom footer on republished articles Not pursued for version 1 (maintainer's decision, 2026-11-13).
 
 ### Meduza (English) (`meduza_en`)
 
@@ -1260,18 +1712,6 @@ News, CA, en. Home: <https://www.newcanadianmedia.ca/>. Checked on 2026-11-16.
 - **Status: pending.** Reason code `refused_requests`. robots.txt answered 403 again on 2026-11-16, so our client read no page: can the maintainer read https://www.newcanadianmedia.ca/ in a browser, and is the outlet still publishing (search results show a page saying New Canadian Media, Inc. was dissolved as of Nov. 20, 2024)?
 - **Notes:** robots.txt answered 403 (robots.csv state blocked, home_allowed no), so the client treated every page as disallowed; search results suggest older stories carried a Creative Commons notice; the outlet appears to have stopped publishing Not pursued for version 1 (maintainer's decision, 2026-11-13).
 
-### Ohio Capital Journal (States Newsroom) (`ohiocapitaljournal`)
-
-News, US, en. Home: <https://ohiocapitaljournal.com/>. Checked on 2026-11-13.
-
-- **License:** CC BY-NC-ND 4.0 (<https://ohiocapitaljournal.com/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
-- **Bulk or automatic reuse:** silent
-- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
-- **Credit asked:** "You must give Ohio Capital Journal credit, including https://ohiocapitaljournal.com and author."
-- **Third-party material:** Stories from other States Newsroom sites (such as Stateline) sit under /repub/ in the URL; partner stories (such as The 19th) name the partner in the byline and carry an 'originally reported by' line; the outlet's /feed/localFeed carries its own republishable stories
-- **Status: pending.** Reason code `nc_or_nd`. Ohio Capital Journal's own pages name CC BY-NC-ND 4.0 and are silent on bulk or automatic republishing (no 'individually' clause, no pixel requirement); does the States Newsroom RSS page (statesnewsroom.com/rss-feeds/), which invites republishers to ingest each outlet's /feed/localFeed, settle bulk use, and is a NonCommercial-NoDerivatives license acceptable for the corpus?
-- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page; a saved partner story from The 19th sits outside /repub/, so the byline and the 'originally reported by' line, not the URL alone, must be used to drop partner copy Not pursued for version 1 (maintainer's decision, 2026-11-13).
-
 ### Oxpeckers (`oxpeckers`)
 
 News, ZA, en. Home: <https://oxpeckers.org/>. Checked on 2026-11-16.
@@ -1341,18 +1781,6 @@ News, US, en. Home: <https://www.sdnewswatch.org/>. Checked on 2026-11-16.
 - **Status: pending.** Reason code `extra_conditions`. South Dakota News Watch licenses its stories CC BY-SA 4.0 but adds 'Do not sell ads against our stories', a noncommercial-style condition that CC BY-SA itself does not have: does that condition bind a free research corpus whose users may include commercial ones, or should the source wait until News Watch confirms plain CC BY-SA?
 - **Notes:** The policy adds 'No ads: Do not sell ads against our stories' to the CC BY-SA terms, although CC BY-SA allows commercial use; worth a line in the dataset card. No separate terms of use page exists that we could find; terms_url is the Best Practices Policies page (ethics and privacy), silent on automated access. Not pursued for version 1 (maintainer's decision, 2026-11-13). Re-read on 2026-11-16: the quoted words are unchanged.
 
-### Stateline (`stateline`)
-
-News, US, en. Home: <https://stateline.org/>. Checked on 2026-11-13.
-
-- **License:** CC BY-NC-ND 4.0 (<https://stateline.org/republishing-guidelines/>); "Our stories may be republished online or in print under Creative Commons license CC BY-NC-ND 4.0."
-- **Bulk or automatic reuse:** silent
-- **Automated collection:** robots.txt allows; terms silent (no terms of use page found)
-- **Credit asked:** "You must give Stateline credit, including https://stateline.org and author."
-- **Third-party material:** Stories from other States Newsroom sites (such as Stateline) sit under /repub/ in the URL; partner stories (such as The 19th) name the partner in the byline and carry an 'originally reported by' line; the outlet's /feed/localFeed carries its own republishable stories
-- **Status: pending.** Reason code `nc_or_nd`. Stateline's own pages name CC BY-NC-ND 4.0 and are silent on bulk or automatic republishing (no 'individually' clause, no pixel requirement); does the States Newsroom RSS page (statesnewsroom.com/rss-feeds/), which invites republishers to ingest each outlet's /feed/localFeed, settle bulk use, and is a NonCommercial-NoDerivatives license acceptable for the corpus?
-- **Notes:** States Newsroom outlet; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); footer links only a privacy, ethics, DEIJ and AI policy (no terms of use read); article pages use the 'Republication Tracker Tool' plugin, but the republish code saved here holds no pixel or script, and no page requires one; AP and Getty images may not be republished; the license is stated in the footer of every page; the national desk of States Newsroom; the home page carries a Ford Foundation series marked 'SPONSORED COMMENTARY' ('This is sponsored content'), which is left out Not pursued for version 1 (maintainer's decision, 2026-11-13).
-
 ### States Newsroom (`statesnewsroom`)
 
 News, US, en. Home: <https://statesnewsroom.com/>. Checked on 2026-11-13.
@@ -1363,7 +1791,7 @@ News, US, en. Home: <https://statesnewsroom.com/>. Checked on 2026-11-13.
 - **Credit asked:** "You must give credit to the original source – either the specific newsroom, or News From The States, including the web address and author."
 - **Third-party material:** Credit goes to 'the original source' newsroom; on the outlet sites, stories from other outlets sit under /repub/ and name the original outlet; the top-stories feed mixes partner stories
 - **Status: pending.** Reason code `no_license`. statesnewsroom.com names no license and publishes press releases, not news, while its outlets name CC BY-NC-ND 4.0 and its RSS page invites republishers to ingest each outlet's /feed/localFeed: should this row stay a network umbrella that is not collected, with each outlet judged on CC BY-NC-ND 4.0 plus this feed permission?
-- **Notes:** Network of about 40 state outlets; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); the republishing guidelines bar selling the story, selling ads against it and paywalls (NonCommercial in effect); the state feeds 'contain all republishable stories published by the newsroom, minus stories from our D.C. or National teams'; the privacy policy is the only legal page found and is silent on automated access; no license or terms of use on the network site Not pursued for version 1 (maintainer's decision, 2026-11-13).
+- **Notes:** Network of about 40 state outlets; robots.txt shuts out AI crawlers (CCBot; GPTBot; ClaudeBot; anthropic-ai; Google-Extended; Bytespider); the republishing guidelines bar selling the story, selling ads against it and paywalls (NonCommercial in effect); the state feeds 'contain all republishable stories published by the newsroom, minus stories from our D.C. or National teams'; the privacy policy is the only legal page found and is silent on automated access; no license or terms of use on the network site Not pursued for version 1 (maintainer's decision, 2026-11-13). Its newsrooms (the feeds listed on its feeds page) are include_gated since 2026-11-30, under the written permission of 2026-11-23; this row, the network's own site, is not collected.
 
 ### Tasnim News Agency (English) (`tasnim`)
 

@@ -45689,3 +45689,7 @@ time,host,path,query_keys,status,bytes,note
 2026-11-25T03:21:59+00:00,dumps.wikimedia.org,/zhwikinews/latest/zhwikinews-latest-md5sums.txt,,200,3006,backfill:wikinews_zh
 2026-11-25T03:22:08+00:00,dumps.wikimedia.org,/zhwikinews/latest/zhwikinews-latest-pages-articles.xml.bz2,,200,33815460,backfill:wikinews_zh
 2026-11-25T03:22:25+00:00,dumps.wikimedia.org,/zhwikinews/latest/zhwikinews-latest-stub-meta-history.xml.gz,,200,20320957,backfill:wikinews_zh
+2026-11-30T16:57:38+00:00,statesnewsroom.com,/robots.txt,,200,2852,robots
+2026-11-30T16:57:41+00:00,statesnewsroom.com,/rss-feeds/,,200,150621,evidence:statesnewsroom
+2026-11-30T16:58:36+00:00,stateline.org,/robots.txt,,200,3572,robots
+2026-11-30T16:58:38+00:00,stateline.org,/republishing-guidelines/,,200,182043,evidence:stateline

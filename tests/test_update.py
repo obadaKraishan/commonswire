@@ -503,6 +503,8 @@ def test_a_dry_run_is_never_ready_to_deliver(tmp_path):
         ("out", "is not empty"),
         ("tampered", "fails its own check"),
         ("no_held", "carries no list of held rows"),
+        ("gated", "factly is include_gated: its stories go only to the gated companion"),
+        ("pending", "factly is pending in the registry: only include sources"),
     ],
 )
 def test_stops_before_any_request(tmp_path, monkeypatch, change, reason):
@@ -531,6 +533,20 @@ def test_stops_before_any_request(tmp_path, monkeypatch, change, reason):
         m = json.loads((w.prev / "manifest.json").read_text())
         del m["held_rows"]
         (w.prev / "manifest.json").write_text(json.dumps(m))
+    elif change in ("gated", "pending"):
+        # "gated": the current registry (data/sources.csv) marks a series source gated-only;
+        # "pending": the series' own registry does not mark it include.
+        target = tmp_path / ("data" if change == "gated" else "other")
+        target.mkdir()
+        lines = w.reg_path.read_text().splitlines(keepends=True)
+        status = "include_gated" if change == "gated" else "pending"
+        out = [
+            ln.replace(",include,", f",{status},") if ln.startswith("factly,") else ln
+            for ln in lines
+        ]
+        (target / "sources.csv").write_text("".join(out))
+        if change == "pending":
+            kw["registry_path"] = target / "sources.csv"
     res = w.run(**kw)
     assert res.status == "stopped"
     assert any(reason in r for r in res.stop_reasons), res.stop_reasons
@@ -543,7 +559,8 @@ def test_the_registry_is_the_series_own(tmp_path, monkeypatch):
     from commonswire.update import FROZEN_REGISTRIES, registry_for
 
     assert registry_for(tmp_path, "0.2.4") == tmp_path / FROZEN_REGISTRIES[(0, 2)]
-    assert registry_for(tmp_path, "0.3.1") == tmp_path / "data" / "sources.csv"
+    assert registry_for(tmp_path, "0.3.1") == tmp_path / FROZEN_REGISTRIES[(0, 3)]
+    assert registry_for(tmp_path, "0.4.1") == tmp_path / "data" / "sources.csv"
     w = World(tmp_path)
     frozen = tmp_path / "frozen" / "sources.csv"
     frozen.parent.mkdir()
@@ -812,3 +829,22 @@ def test_a_held_story_not_edited_since_keeps_its_reason_without_the_listing(tmp_
         for h in json.loads((tmp_path / "next" / "manifest.json").read_text())["held_rows"]
     }
     assert held[article_id(g9["link"])]["reason"] == "credited to an account, not a person"
+
+
+def test_the_frozen_series_registries_are_byte_copies_and_no_series_holds_a_gated_source():
+    """Series 0.3's frozen registry is 0.3.0's, and the real registry's gated-only sources are
+    in no version series of the open dataset."""
+    from commonswire._paths import repo_root
+    from commonswire.release import registry_statuses
+    from commonswire.update import FROZEN_REGISTRIES
+
+    root = repo_root()
+    frozen = root / FROZEN_REGISTRIES[(0, 3)]
+    assert frozen.exists()
+    current = registry_statuses(root / "data" / "sources.csv")
+    gated = {s for s, status in current.items() if status == "include_gated"}
+    for series, sources in rel.SERIES.items():
+        if series == (9, 9):
+            continue
+        assert not gated & set(sources), series
+        assert all(current.get(s) == "include" for s in sources), series

@@ -31,11 +31,17 @@ own use allows.
 | `pd` | `public-domain` (in versions 0.1.0 and 0.2.0: English Wikinews articles published before 2005-09-25, which Wikinews' own copyright page places in the public domain; in general also, for example, US federal government works), `CC0-1.0` | Nothing is required by law; CommonsWire still credits the source as a courtesy and says where the public-domain status comes from | `license`, `credit_line`, `url`; the data card names the basis | Nothing required. Public-domain status under US law may not hold in every country; users outside the US should check their own law |
 | `by` | CC BY 2.0, 2.5, 3.0 and 4.0 (and their ports) | Keep, for every article: the creator and source credit, the title, a link to the article, the license name and a link to the license, and a note that the text was taken from its page without photos, captions or embeds and with no words changed | `credit_line` (credit, title, link, license name), `license` and `license_url`, the data card's "changes" note | Keep each row's credit line and license with anything they share; say if they changed the text |
 | `by-sa` | CC BY-SA 2.0 to 4.0 | As `by`. Share-alike binds adaptations of the text, not a collection that holds the text unchanged; each BY-SA row stays BY-SA | As `by`; the class is its own configuration so users can see which rows are BY-SA | As `by`, and release any adaptation of a BY-SA text (a translation, an edited version) under BY-SA |
-| `nc-nd` | CC BY-NC, BY-ND, BY-NC-ND, BY-NC-SA, only for sources with `status=include` (that is, sources whose pages allow bulk, automatic reuse) | As `by`, never change the text, and never sell access to the class | As `by`; text is stored unchanged; the class is distributed free of charge, in its own configuration, with its NC and ND terms in the data card | Use it only for noncommercial purposes (NC); do not share changed versions of the text (ND) |
+| `nc-nd` | CC BY-NC, BY-ND, BY-NC-ND, BY-NC-SA, only for sources with `status=include_gated` (sources whose publishers allow research use in writing) | As `by`, never change the text, and never sell access to the class | Not in the open dataset: the class is a separate, gated dataset, CommonsWire NC-ND (`docs/nc-nd.md`), distributed free of charge, with the text stored unchanged and its NC and ND terms in its card and gate | Use it only for research and teaching, noncommercially (NC and the publisher's condition); do not share changed versions of the text (ND); accept the companion's access terms |
 
-- **Versions 0.1.0 and 0.2.0 hold only `pd`, `by` and `by-sa` rows.** NonCommercial and NoDerivatives
-  sources that are silent on bulk reuse stay `pending`, so `nc-nd` is not built until a source
-  allows bulk reuse in writing.
+- **The open dataset holds only `pd`, `by` and `by-sa` rows** (every version so far, and its
+  checks fail on any other). NonCommercial and NoDerivatives sources that are silent on bulk
+  reuse stay `pending`.
+- **The `nc-nd` class has its first sources (2026-11-30):** the newsrooms of States Newsroom,
+  under CC BY-NC-ND 4.0, used with States Newsroom's written permission of 2026-11-23, on the
+  condition that the stories are kept in a gated dataset whose users agree to research-only,
+  noncommercial terms. Their registry status is `include_gated`, and their stories go only to
+  the gated companion, CommonsWire NC-ND (`docs/nc-nd.md`), never to the open dataset, its
+  Kaggle mirror or Zenodo.
 - **Coded variables** (topic, frame, types of sources, tone) are planned for a later version.
   When they are added, they are CommonsWire's own labels and will be released under CC BY 4.0,
   with the codebooks' terms noted (section 5).
@@ -64,7 +70,8 @@ republishers to pick stories one at a time and not to republish automatically.
 
 ## 4. What users must do, in short
 1. Keep each row's `credit_line`, `license` and `url` with anything you share.
-2. Use only the classes your use allows (for example, leave out `nc-nd` for commercial work).
+2. Use only the classes your use allows. The `nc-nd` class is a separate, gated dataset for
+   research and teaching only (`docs/nc-nd.md`).
 3. If you change a text (translate, edit, summarize it in a way that adapts it), mark the
    change, and for BY-SA texts release the change under BY-SA.
 4. Do not claim the newsrooms endorse your work.

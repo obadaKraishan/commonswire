@@ -96,6 +96,8 @@ from commonswire.release import (
     _series,
     collect,
     columns,
+    open_dataset_problems,
+    registry_statuses,
     series_sources,
     sha256,
     verify,
@@ -126,10 +128,14 @@ BASELINE = "update-baseline.json"
 RUN_FILE = "run.json"
 #: The registry of a series whose weekly updates go on while ``data/sources.csv`` already
 #: holds the next series' registry: a byte copy of the registry its versions were published
-#: with (series 0.2: the ``sources.csv`` of 0.2.0 to 0.2.3). The series an update builds comes
-#: from the published version it starts from (the next patch number), so publishing the next
-#: series' first version is what moves the weekly update to ``data/sources.csv``.
-FROZEN_REGISTRIES: dict[tuple[int, int], str] = {(0, 2): "data/series/0.2/sources.csv"}
+#: with (series 0.2: the ``sources.csv`` of 0.2.0 to 0.2.3; series 0.3: that of 0.3.0, frozen
+#: when the registry first held sources for the gated companion). The series an update builds
+#: comes from the published version it starts from (the next patch number), so publishing the
+#: next series' first version is what moves the weekly update to ``data/sources.csv``.
+FROZEN_REGISTRIES: dict[tuple[int, int], str] = {
+    (0, 2): "data/series/0.2/sources.csv",
+    (0, 3): "data/series/0.3/sources.csv",
+}
 REGISTRY = "data/sources.csv"
 
 _URL = re.compile(r"https?://([^/\s\"'<>]+)[^\s\"'<>]*")
@@ -976,7 +982,9 @@ def run_update(
     res.started_at, res.since = _iso(now) or "", _iso(since) or ""
 
     # 1. Checks before any request.
-    for problem in verify(prev_dir, ignore_hidden=True):
+    current_status = registry_statuses(root / REGISTRY)
+    gated_now = [s for s, status in current_status.items() if status == "include_gated"]
+    for problem in verify(prev_dir, ignore_hidden=True, gated=gated_now):
         res.stop(f"the previous version fails its own check: {problem}")
     try:
         same_series = _series(version) == _series(manifest["version"])
@@ -1011,6 +1019,9 @@ def run_update(
             f"version {version} has the sources {', '.join(sources)}, the previous version "
             f"{', '.join(manifest['sources'])}: a new source needs the maintainer"
         )
+    # The gated companion's sources are never collected here (docs/nc-nd.md).
+    for problem in open_dataset_problems(sources, registry_statuses(registry_path), current_status):
+        res.stop(problem)
     if open_takedowns:
         res.stop(f"{open_takedowns} takedown request(s) are open: apply them first")
     if open_dataset_prs:

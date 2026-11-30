@@ -6,7 +6,45 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **CommonsWire NC-ND, the gated companion** (`docs/nc-nd.md`). It holds stories under
+  NonCommercial or NoDerivatives licenses whose publishers allow research use in writing, and
+  is a separate dataset gated on Hugging Face, so they never enter the open dataset.
+  - **The first sources:** the newsrooms of States Newsroom, used with its written permission
+    of 2026-11-23 on the condition of a gated dataset with research-only, noncommercial terms.
+  - **`commonswire nc-nd`:**
+    - `feeds`: the feed list from the saved feeds page;
+    - `pull`: the daily pull;
+    - `build` and `check`;
+    - `status`, `robots-evidence` and `clear-refusal`.
+  - **The pull keeps the promise made to the publisher:**
+    - once a day, one conditional request per feed (`If-None-Match`, `If-Modified-Since`);
+    - at least 2 seconds between any two requests, to any of the network's hosts (one pacer
+      key);
+    - robots.txt honored, and the full text only from the feed (no article page);
+    - a refusal stops the pull and sets a latch that only `clear-refusal` lifts.
+  - **The store** is local and gitignored (`data/nc-nd/`).
+  - **The access terms** go in the card's gate (one checkbox, automatic approval) and in
+    `docs/nc-nd.md`.
+  - `commonswire.feeds` reads RSS 2.0 with the standard library.
+- **Registry status `include_gated`** (reason code `written_permission_gated`, access `rss`):
+  the 41 newsrooms of the States Newsroom feeds page, collected only for the companion.
+- **The open dataset's guard:**
+  - `commonswire update` stops before any request when a series source is `include_gated` or
+    is not `include`;
+  - `release build` refuses such a source;
+  - `release check` fails on such a source's rows, on any NonCommercial or NoDerivatives row,
+    on any configuration but `by`, `by-sa` and `pd`, and on any id given with `--forbid-ids`.
+  - `release check --path` checks a version kept outside `data/release/`.
+- `PoliteClient.get(headers=...)` for conditional requests: it never replaces the User-Agent
+  or Accept.
+- `commonswire evidence pages SOURCE URL...` reads exactly the pages given (and robots.txt),
+  once each.
+
 ### Changed
+- **Series 0.3's registry is frozen** as `data/series/0.3/sources.csv`, a byte copy of
+  0.3.0's. The weekly update builds with it, so `data/sources.csv` can change without stopping
+  it.
 - The Zenodo DOI of the code release 0.3.0 (`10.5281/zenodo.24540438`) is in `CITATION.cff`
   and the README's "How to cite", beside the DOI of all versions (`10.5281/zenodo.24231835`),
   which the dataset card cites.

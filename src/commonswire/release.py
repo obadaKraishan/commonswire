@@ -38,7 +38,13 @@ from pathlib import Path
 from commonswire.dedup import Row, exact_duplicates, near_duplicates
 from commonswire.licensing import CLASS_NC_ND, license_class, license_url
 from commonswire.schema import Article
-from commonswire.sources import Source, license_label, render_credit
+from commonswire.sources import (
+    GATED_STATUS,
+    OPEN_STATUS,
+    Source,
+    license_label,
+    render_credit,
+)
 
 #: The sources of each version series, (major, minor) -> source ids.
 SERIES: dict[tuple[int, int], tuple[str, ...]] = {
@@ -345,6 +351,41 @@ def _flags(
     return {k: sorted(v) for k, v in flags.items()}, n
 
 
+def registry_statuses(path: Path) -> dict[str, str]:
+    """Each source's status in a registry file, read as it is (no rule is checked, so a
+    registry with a problem still answers); empty when the file is missing."""
+    if not path.exists():
+        return {}
+    with path.open(newline="", encoding="utf-8") as fh:
+        return {
+            r["source_id"]: r.get("status") or "" for r in csv.DictReader(fh) if r.get("source_id")
+        }
+
+
+def open_dataset_problems(
+    source_ids: Iterable[str],
+    series_status: Mapping[str, str],
+    current_status: Mapping[str, str] | None = None,
+) -> list[str]:
+    """Why the open dataset may not hold these sources: a source marked ``include_gated`` in
+    either registry (its stories go only to the gated companion), or one the series' registry
+    does not mark ``include``. Empty when every source may be released."""
+    current = current_status or {}
+    out = []
+    for s in source_ids:
+        if GATED_STATUS in (series_status.get(s), current.get(s)):
+            out.append(
+                f"{s} is include_gated: its stories go only to the gated companion "
+                "(docs/nc-nd.md), never to the open dataset"
+            )
+        elif s in series_status and series_status[s] != OPEN_STATUS:
+            out.append(
+                f"{s} is {series_status[s]} in the registry: only include sources enter the "
+                "open dataset"
+            )
+    return out
+
+
 def _read_jsonl(path: Path) -> Iterator[dict]:
     with path.open(encoding="utf-8") as fh:
         for line in fh:
@@ -386,6 +427,13 @@ def collect(
     unknown = [s for s in sources if s not in registry]
     if unknown:
         raise ReleaseError(f"{', '.join(unknown)} not in the registry (data/sources.csv)")
+    barred = open_dataset_problems(
+        sources,
+        {k: v.status for k, v in registry.items()},
+        registry_statuses(root / "data" / "sources.csv"),
+    )
+    if barred:
+        raise ReleaseError("; ".join(barred))
     checks = Checks()
     with_translators = "translators" in columns(version)
     with_variables = "n_links" in columns(version)
@@ -750,12 +798,21 @@ def raw_html(markdown: str) -> list[str]:
 
 
 def verify(
-    out: Path, corpus_report: dict | None = None, *, ignore_hidden: bool = False
+    out: Path,
+    corpus_report: dict | None = None,
+    *,
+    ignore_hidden: bool = False,
+    gated: Iterable[str] = (),
+    forbid_ids: Iterable[str] = (),
 ) -> list[str]:
     """Check a written release against its manifest (and the corpus report, if given):
     every file's size and hash, the row counts in the Parquet files, each id once, each row in
     its license's configuration, and each credit line exactly its source's template (from the
-    release's own sources.csv) filled in. Returns the problems found (empty when all is
+    release's own sources.csv) filled in. The open dataset's guard: every row's source is
+    ``include`` in the release's own registry and not in ``gated`` (the sources the current
+    registry marks ``include_gated``), no row is under a NonCommercial or NoDerivatives
+    license, the configurations are only ``by``, ``by-sa`` and ``pd``, and no row's id is in
+    ``forbid_ids`` (the gated companion's ids). Returns the problems found (empty when all is
     well)."""
     import pyarrow.parquet as pq
 
@@ -782,6 +839,15 @@ def verify(
         for tag in raw_html(card_path.read_text(encoding="utf-8")):
             problems.append(f"README.md: raw HTML outside code ({tag!r}); write it in Markdown")
     registry = load_sources(out / "sources.csv")
+    gated_ids = set(gated)
+    forbidden = set(forbid_ids)
+    extra_configs = sorted(set(manifest["configurations"]) - set(CONFIGURATIONS))
+    if extra_configs:
+        problems.append(
+            f"configuration(s) {', '.join(extra_configs)}: the open dataset holds only "
+            f"{', '.join(CONFIGURATIONS)}"
+        )
+    barred_sources: set[str] = set()
     seen: set[str] = set()
     by_source: Counter[str] = Counter()
     wanted = ["id", "source_id", "title", "authors", "url", "license", "credit_line"]
@@ -802,7 +868,26 @@ def verify(
                 seen.add(r["id"])
                 if license_class(r["license"]) != config:
                     problems.append(f"{r['id']} ({r['license']}) is in the {config} configuration")
+                if license_class(r["license"]) == CLASS_NC_ND:
+                    problems.append(
+                        f"{r['id']} is under {r['license']}: NonCommercial and NoDerivatives "
+                        "rows belong only in the gated companion"
+                    )
+                if r["id"] in forbidden:
+                    problems.append(f"{r['id']} is a row of the gated companion")
                 src = registry.get(r["source_id"])
+                if r["source_id"] not in barred_sources and (
+                    r["source_id"] in gated_ids or src is None or src.status != OPEN_STATUS
+                ):
+                    barred_sources.add(r["source_id"])
+                    problems.extend(
+                        open_dataset_problems(
+                            [r["source_id"]],
+                            {k: v.status for k, v in registry.items()},
+                            dict.fromkeys(gated_ids, GATED_STATUS),
+                        )
+                        or [f"{r['source_id']} is not in the release's own registry"]
+                    )
                 want = src and render_credit(
                     src.credit_line,
                     title=r["title"],
@@ -814,11 +899,9 @@ def verify(
                 )
                 if r["credit_line"] != want:
                     problems.append(f"{r['id']}: the credit line is not its source's template")
-        if n != manifest["rows_by_configuration"][config]:
-            problems.append(
-                f"{config}: {n} rows in the files, {manifest['rows_by_configuration'][config]} in "
-                "the manifest"
-            )
+        listed_rows = manifest["rows_by_configuration"].get(config)
+        if n != listed_rows:
+            problems.append(f"{config}: {n} rows in the files, {listed_rows} in the manifest")
     if corpus_report is not None:
         for s in manifest["sources"]:
             v = corpus_report["sources"].get(s, {})
