@@ -514,6 +514,17 @@ def test_card_names_no_kind_it_does_not_hold():
     )
     assert "Washington" not in text.split("## What it holds")[1].split("\n- Stories by kind")[0]
     assert "reached back 3.0 to 9.0 days (median 5.0)" in text
+    assert "- Collected on 2026-11-30, the first pull." in text
+    info.update(
+        sources_by_kind={"state": 2, "national": 1, "dc": 1},
+        rows_by_kind={"state": 10, "national": 1, "dc": 1},
+        last_pull="2026-12-07",
+    )
+    text = card(info)
+    assert (
+        "2 state newsrooms, Stateline (national stories) and the Washington, D.C., Bureau" in text
+    )
+    assert "- Collected from 2026-11-30 to 2026-12-07." in text
 
 
 # ---------------------------------------------------------------- the commands
@@ -547,3 +558,60 @@ def test_commands_without_requests(tmp_path, capsys):
     assert robots_evidence(w.store, tmp_path, w.registry, "2026-11-30") == 0
     with pytest.raises(NcNdError, match="no pull summary"):
         robots_evidence(w.store, tmp_path, w.registry, "2026-01-01")
+
+
+@pytest.mark.parametrize(
+    ("creators", "outlet"),
+    [
+        (("Ana Invented",), False),
+        (("Ana Invented and Bo Invented",), False),
+        (("Staff Report",), False),
+        (("Alpha Reflector Staff",), False),
+        (("Alpha Reflector",), False),
+        (("Ana Invented, States Newsroom",), False),
+        (("Ana Invented, Invented Health News",), True),
+        (("Ana Invented | Invented Valley Press",), True),
+        (("Ana Invented / Invented Midwest Newsroom",), True),
+        (("Ana Invented, Beta Beacon",), True),
+        (("Gamma Courier",), True),
+    ],
+)
+def test_byline_outlet(creators, outlet):
+    from commonswire.ncnd import byline_outlet
+
+    names = {"alpha reflector", "beta beacon", "gamma courier", "nation desk"}
+    assert byline_outlet(creators, "alpha reflector", names) is outlet
+
+
+def test_replay_rebuilds_the_store_from_the_raw_feeds_with_no_request(tmp_path):
+    from commonswire.ncnd import replay
+
+    w = World(tmp_path)
+    first_day(w)
+    before = w.store.stories()
+    calls = len(w.t.calls)
+    out = replay(w.store, w.registry, started={}, stamp="T1")
+    assert len(w.t.calls) == calls
+    assert w.store.stories() == before
+    assert out.stories_after == len(before) and out.status == "replayed"
+    assert (w.store.root / "stories.jsonl.before-T1").exists()
+    assert (w.store.root / "third_party.csv.before-T1").exists()
+    assert w.store.third_party_ids() == {
+        article_id(f"{ALPHA}/repub/a-partner-story/"),
+        article_id(f"{ALPHA}/2026/11/28/noted/"),
+        article_id("https://other.example.net/elsewhere/"),
+    }
+    summary = json.loads(w.store.run_summary("2026-11-30").read_text())
+    assert summary["started_at"] == "2026-11-30T18:00:00Z"
+    summary["started_at"] = ""
+    w.store.run_summary("2026-11-30").write_text(json.dumps(summary))
+    with pytest.raises(NcNdError, match="no start time for 2026-11-30"):
+        replay(w.store, w.registry, started={}, stamp="T2")
+    root = ["--root", str(tmp_path)]
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "sources.csv").write_bytes(w.reg_path.read_bytes())
+    store = ["--store", str(w.store.root)]
+    started = ["--started-at", "2026-11-30=2026-11-30T18:00:00Z"]
+    assert main([*root, "nc-nd", "replay", *store, *started]) == 0
+    assert w.store.stories() == before
+    assert main([*root, "nc-nd", "replay", *store]) == 2
