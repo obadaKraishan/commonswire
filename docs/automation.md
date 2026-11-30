@@ -113,12 +113,14 @@ drive.
    - the downloaded version fails its own manifest check;
    - the next version would begin a new series (a new series is built by `release
      build-from`, never by a weekly run);
-   - the series' registry differs from the registry the published version carries: series
-     0.2 uses a byte copy of the registry its versions were published with
-     (`data/series/0.2/sources.csv`), series 0.3 on `data/sources.csv`. The series comes from
-     the published version (the next patch number), so publishing 0.3.0 is what moves the
-     weekly run from series 0.2 to series 0.3;
+   - the series' registry differs from the registry the published version carries. Each
+     series uses a byte copy of the registry its versions were published with: series 0.2
+     uses `data/series/0.2/sources.csv`, and series 0.3 uses `data/series/0.3/sources.csv`
+     (0.3.0's, frozen on 2026-11-30, when `data/sources.csv` first held the gated companion's
+     sources). The series comes from the published version (the next patch number);
    - the next version would have other sources;
+   - a source of the version is `include_gated` in `data/sources.csv` (its stories go only to
+     the gated companion, `docs/nc-nd.md`), or is not `include` in the series' registry;
    - a takedown request is open (an issue labeled `takedown`);
    - an earlier week's pull request on the dataset is still open;
    - the output folder is not empty.
