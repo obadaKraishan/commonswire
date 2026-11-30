@@ -40,6 +40,11 @@ All notable changes to this project are documented here. The format follows
   or Accept.
 - `commonswire evidence pages SOURCE URL...` reads exactly the pages given (and robots.txt),
   once each.
+- **The companion's first version, 0.1.0** (2026-11-30), is on Hugging Face, private: 3,946
+  stories from the first pull of 41 feeds. 113 partner stories were left out.
+- Every pull now writes its dated line to the store's `runs.log`, including a pull that was
+  refused because it had already run that day or because the refusal latch is set. A
+  `replay` writes one too.
 
 ### Changed
 - **Series 0.3's registry is frozen** as `data/series/0.3/sources.csv`, a byte copy of
