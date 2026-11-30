@@ -109,6 +109,14 @@ _ELSEWHERE = re.compile(
     r"|^\W*(?:this\s+(?:story|article)\s+(?:is|was)\s+)?republished\s+(?:from|with permission)",
     re.I,
 )
+#: A part of a byline that is an outlet, not a person ("Jane Doe, Invented Health News"): it
+#: ends with one of these words. A newsroom's own staff byline ("Staff Report") is not.
+_OUTLET_PART = re.compile(
+    r"\b(?:news|newsroom|press|times|journal|post|tribune|radio|media|reuters)\s*$", re.I
+)
+#: The network the first sources belong to: a byline naming it names the story's own network.
+NETWORK_NAMES = frozenset({"states newsroom", "news from the states"})
+_BYLINE_PARTS = re.compile(r"\s*[,|/;]\s*|\s+and\s+")
 _HTML_START = re.compile(rb"^\s*(?:<!doctype\s+html|<html|<head|<body)", re.I)
 
 
@@ -390,6 +398,7 @@ class FeedResult:
 @dataclass
 class PullResult:
     day: str
+    started_at: str = ""
     status: str = "done"  # done, stopped, already, latched
     reason: str = ""
     feeds: list[FeedResult] = field(default_factory=list)
@@ -437,16 +446,36 @@ def _iso(dt: datetime | None) -> str | None:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if dt else None
 
 
+def byline_outlet(creators: Iterable[str], own: str, names: set[str]) -> bool:
+    """Whether a byline names an outlet other than the item's own: a part of it (split at
+    commas, bars, slashes and "and") that is another registry source's name, or that ends with
+    an outlet's word (News, Newsroom, Press, Times, ...), unless it is the newsroom's own name
+    or its staff."""
+    for creator in creators:
+        for part in _BYLINE_PARTS.split(creator):
+            plain = _plain_name(part)
+            if not plain or plain == own or "staff" in plain or own in plain:
+                continue
+            if plain in NETWORK_NAMES:
+                continue
+            if plain in names or any(n in plain for n in names if len(n) > 6):
+                return True
+            if _OUTLET_PART.search(part):
+                return True
+    return False
+
+
 def third_party_reason(item: FeedItem, text: str, owner: Source | None, names: set[str]) -> str:
     """Why an item is another outlet's story (empty when it is the outlet's own): an address
-    under ``/repub/``, an address on no outlet's host, a byline that names another outlet, or a
-    paragraph that says the story was first published elsewhere."""
+    under ``/repub/``, an address on no outlet's host, a byline that names another outlet
+    (:func:`byline_outlet`; ``names`` are the registry's source names), or a paragraph that
+    says the story was first published elsewhere."""
     if owner is None:
         return "not_an_outlet"
     if "/repub/" in urlsplit(item.link).path.lower():
         return "republished"
     own = _plain_name(owner.name)
-    if any(_plain_name(c) in names and _plain_name(c) != own for c in item.creators):
+    if byline_outlet(item.creators, own, names):
         return "byline_names_outlet"
     for para in text.split("\n\n"):
         if _ELSEWHERE.search(para) and own not in para.lower():
@@ -464,7 +493,7 @@ def pull(
     say=lambda _msg: None,
 ) -> PullResult:
     """The day's pull: every feed of the list once, in order. See the module's docstring."""
-    res = PullResult(day=day)
+    res = PullResult(day=day, started_at=_iso(now) or "")
     state = store.state()
     if state.get("refusal"):
         r = state["refusal"]
@@ -475,7 +504,7 @@ def pull(
         return res
     entries = store.feeds()
     gated = {sid: s for sid, s in registry.items() if s.status == GATED_STATUS}
-    names = {_plain_name(s.name) for s in gated.values()}
+    names = {_plain_name(s.name) for s in registry.values()} - NETWORK_NAMES
     by_host = {_host(s.homepage): s for s in gated.values()}
     stories = store.stories()
     res.stories_before = len(stories)
@@ -771,6 +800,59 @@ def robots_evidence(store: Store, root: Path, registry: Mapping[str, Source], da
     ]
     _append(target, ROBOTS_FIELDS, rows)
     return len(rows)
+
+
+def replay(
+    store: Store,
+    registry: Mapping[str, Source],
+    *,
+    started: Mapping[str, datetime],
+    stamp: str,
+) -> PullResult:
+    """Rebuild the stories and the third-party list from the saved raw feed answers, day by
+    day, with the rules as they are now; no request is sent. The files it replaces are kept,
+    renamed with ``stamp``. ``started`` gives each day's pull start (the stories' retrieval
+    time), from the day's summary where it is recorded."""
+    days = sorted(p.name for p in (store.root / "raw").iterdir() if p.is_dir())
+    for path in (store.stories_path, store.third_party_path):
+        if path.exists():
+            path.rename(path.with_name(f"{path.name}.before-{stamp}"))
+    entries = store.feeds()
+    gated = {sid: s for sid, s in registry.items() if s.status == GATED_STATUS}
+    names = {_plain_name(s.name) for s in registry.values()} - NETWORK_NAMES
+    by_host = {_host(s.homepage): s for s in gated.values()}
+    stories: dict[str, dict] = {}
+    takedowns = store.takedowns()
+    known: set[str] = set()
+    rows: list[dict[str, str]] = []
+    res = PullResult(day=",".join(days), status="replayed")
+    for day in days:
+        when = started.get(day)
+        if when is None:
+            summary = store.run_summary(day)
+            given = json.loads(summary.read_text()).get("started_at") if summary.exists() else ""
+            if not given:
+                raise NcNdError(f"no start time for {day}: give it (--started-at {day}=ISO)")
+            when = _parse_ts(given)
+        touched: set[str] = set()
+        for entry in entries:
+            raw = store.raw(day, entry.source_id)
+            if not raw.exists():
+                continue
+            fr = FeedResult(entry.source_id, entry.kind, outcome="read")
+            res.feeds.append(fr)
+            feed = parse_feed(gzip.decompress(raw.read_bytes()))
+            fr.items = len(feed.items)
+            for item in feed.items:
+                _take(
+                    item, entry, f"{day}/{entry.source_id}.xml.gz", fr, stories=stories,
+                    gated=gated, by_host=by_host, names=names, now=when, day=day,
+                    takedowns=takedowns, touched=touched, third_rows=rows, known_third=known,
+                )  # fmt: skip
+    store.save_stories(stories)
+    store.add_third_party(rows)
+    res.stories_after = len(stories)
+    return res
 
 
 def clear_refusal(store: Store, *, note: str, day: str) -> dict:

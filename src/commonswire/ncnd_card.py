@@ -74,6 +74,8 @@ def _kinds(counts: Mapping[str, int], *, stories: bool = False) -> str:
             parts.append(f"{label[kind]} {_n(n)}")
         elif n:
             parts.append(f"{n} {one if n == 1 else many}" if kind == "state" else one)
+    if len(parts) > 1 and not stories:
+        return ", ".join(parts[:-1]) + " and " + parts[-1]
     return ", ".join(parts)
 
 
@@ -140,8 +142,13 @@ def card(info: Mapping[str, object]) -> str:
         f"a nonprofit news network: {_kinds(by_kind)}. The feeds are listed on [States "
         f"Newsroom's feeds page]({FEEDS_PAGE}).",
         f"- Stories by kind of newsroom: {_kinds(rows_by_kind, stories=True)}.",
-        f"- Collected from {first} to {last}. Nothing published before the first pull is in "
-        "the dataset, except what the feeds still carried that day.",
+        (
+            f"- Collected on {first}, the first pull."
+            if first == last
+            else f"- Collected from {first} to {last}."
+        )
+        + " Nothing published before the first pull is in the dataset, except what the feeds "
+        "still carried that day.",
         "- Each story is under CC BY-NC-ND 4.0, with the credit line its newsroom's "
         "republishing guidelines ask for: the newsroom, its web address and the author.",
         "",
@@ -207,8 +214,9 @@ def card(info: Mapping[str, object]) -> str:
         f"on the first pull the feeds reached back {win.get('min')} to {win.get('max')} days "
         f"(median {win.get('median')}). A day the collection missed is caught up only as far "
         "as the feeds still reach.",
-        "- The stories are those the newsrooms put in their republishing feeds: each "
-        "newsroom's own reporting, without its partners' or wire stories.",
+        "- The stories are those the newsrooms put in their republishing feeds. The feeds also "
+        "carry some partner stories (bylined or noted as another outlet's): those are left out "
+        f"({_n(int(info['third_party_dropped']))} so far).",  # type: ignore[call-overload]
         "- News stories name people. The dataset adds nothing to what was published and "
         "infers nothing about anyone.",
         "",

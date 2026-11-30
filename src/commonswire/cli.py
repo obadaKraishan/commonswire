@@ -1794,6 +1794,31 @@ def cmd_ncnd_clear(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ncnd_replay(args: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+
+    from commonswire.ncnd import NcNdError, _parse_ts, replay
+
+    started = {}
+    for item in args.started_at or []:
+        day, _, when = item.partition("=")
+        started[day] = _parse_ts(when)
+    store = _ncnd_store(args)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    try:
+        res = replay(store, _ncnd_registry(args), started=started, stamp=stamp)
+    except NcNdError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    c = res.counts()
+    third = sum(v for k, v in c.items() if k.startswith("third_party:"))
+    print(
+        f"replayed {res.day} (no request): {res.stories_after} stories, third-party {third}, "
+        f"held {c.get('held_no_byline', 0)}; earlier files kept as *.before-{stamp}"
+    )
+    return 0
+
+
 def cmd_ncnd_robots(args: argparse.Namespace) -> int:
     from commonswire.ncnd import robots_evidence
 
@@ -2052,6 +2077,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     nr.add_argument("--note", required=True, help="what was checked, and with whom")
     nr.set_defaults(func=cmd_ncnd_clear)
+    nrp = _with_store(
+        nc_sub.add_parser("replay", help="rebuild the stories from the saved feeds (no request)")
+    )
+    nrp.add_argument("--started-at", action="append", help="DAY=ISO: a pull's start time")
+    nrp.set_defaults(func=cmd_ncnd_replay)
     nrob = _with_store(
         nc_sub.add_parser("robots-evidence", help="the pull's robots.txt answers into evidence")
     )
