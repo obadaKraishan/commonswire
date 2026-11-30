@@ -2156,7 +2156,7 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument(
         "--sources",
         help="the registry (default: the series' own: data/series/0.2/sources.csv for 0.2.x, "
-        "data/sources.csv from 0.3.x)",
+        "data/series/0.3/sources.csv for 0.3.x, data/sources.csv after)",
     )
     up.add_argument("--takedowns", default=str(repo_root() / "data" / "takedowns.csv"))
     up.add_argument("--baseline", default=str(repo_root() / "data" / "update-baseline.json"))

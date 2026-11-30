@@ -327,6 +327,11 @@ def test_a_second_pull_the_same_day_sends_nothing(tmp_path):
     before = len(w.t.calls)
     res, _ = w.pull()
     assert res.status == "already" and len(w.t.calls) == before
+    assert (
+        w.store.runs_log.read_text()
+        .splitlines()[-1]
+        .startswith("2026-11-30 pull already (the day's pull has run): 0 requests")
+    )
 
 
 def test_the_next_day_asks_with_validators_and_records_edits(tmp_path):
@@ -372,6 +377,7 @@ def test_a_refusal_stops_the_pull_and_latches(tmp_path, answer, status):
     # The next day sends nothing until the maintainer clears the latch.
     res, _ = w.pull(day="2026-12-01")
     assert res.status == "latched" and len(w.t.calls) == 2
+    assert "2026-12-01 pull latched (a refusal on 2026-11-30" in w.store.runs_log.read_text()
     cleared = clear_refusal(w.store, note="asked the publisher", day="2026-12-02")
     assert cleared["day"] == "2026-11-30"
     with pytest.raises(NcNdError, match="no refusal to clear"):
@@ -594,6 +600,7 @@ def test_replay_rebuilds_the_store_from_the_raw_feeds_with_no_request(tmp_path):
     assert len(w.t.calls) == calls
     assert w.store.stories() == before
     assert out.stories_after == len(before) and out.status == "replayed"
+    assert "(no request; earlier files kept as *.before-T1)" in w.store.runs_log.read_text()
     assert (w.store.root / "stories.jsonl.before-T1").exists()
     assert (w.store.root / "third_party.csv.before-T1").exists()
     assert w.store.third_party_ids() == {
