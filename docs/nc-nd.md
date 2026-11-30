@@ -2,9 +2,14 @@
 
 CommonsWire NC-ND (`obadakr/commonswire-nc-nd` on Hugging Face) is CommonsWire's gated
 companion: full-text news stories under NonCommercial or NoDerivatives licenses whose
-publishers allow research use in writing. **Status: version 0.1.0 is built and held private.**
-It stays private until its first publisher has reviewed the access terms below and the
-maintainer opens it.
+publishers allow research use in writing.
+
+**Status (2026-11-30):**
+- Version 0.1.0 is on Hugging Face, **private**: 3,946 stories from 41 newsrooms, taken from
+  the first pull on 2026-11-30. Its gate is set to automatic approval.
+- The daily pull runs each morning.
+- The dataset stays private until its first publisher has reviewed the access terms below
+  and the maintainer opens it.
 
 ## Why a separate dataset
 Hugging Face gates a whole repository, not part of one. The open CommonsWire dataset, its Kaggle
