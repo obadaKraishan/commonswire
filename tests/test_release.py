@@ -934,3 +934,65 @@ def test_kaggle_lists_the_registry_columns_a_version_has(tmp_path, series):
     by = {r["path"]: r for r in meta["resources"]}
     names = [f["name"] for f in by["sources.csv"]["schema"]["fields"]]
     assert names == LEGACY_FIELDS and "reason_code" not in names
+
+
+def test_verify_guards_the_open_dataset_against_gated_rows(tmp_path, series):
+    """The open release's check fails on a row of a gated-only source, on a companion id, on a
+    source the release's own registry does not mark include, and on any other configuration."""
+    corpus(tmp_path)
+    _, out, _ = build(tmp_path)
+    assert verify(out) == []
+    ids = [r["id"] for r in csv.DictReader((out / "index.csv").open(encoding="utf-8"))]
+    gated = verify(out, gated=["alpha"])
+    assert len([p for p in gated if p.startswith("alpha is include_gated")]) == 1
+    assert verify(out, forbid_ids=["cw_0000000000000000"]) == []
+    assert f"{ids[0]} is a row of the gated companion" in verify(out, forbid_ids=[ids[0]])
+    manifest = json.loads((out / "manifest.json").read_text())
+    manifest["configurations"]["nc-nd"] = []
+    (out / "manifest.json").write_text(json.dumps(manifest))
+    assert any(p.startswith("configuration(s) nc-nd") for p in verify(out))
+    reg = (out / "sources.csv").read_text().splitlines(keepends=True)
+    reg = [
+        ln.replace(",include,license_allows,", ",pending,extra_conditions,Which?")
+        if ln.startswith("beta,")
+        else ln
+        for ln in reg
+    ]
+    (out / "sources.csv").write_text("".join(reg))
+    assert any(p.startswith("beta is pending in the registry") for p in verify(out))
+
+
+def test_collect_refuses_a_gated_source(tmp_path, series):
+    corpus(tmp_path)
+    (tmp_path / "data").mkdir(exist_ok=True)
+    (tmp_path / "data" / "sources.csv").write_text(
+        "source_id,status\nalpha,include\nbeta,include_gated\n"
+    )
+    registry = load_sources(registry_csv(tmp_path))
+    with pytest.raises(ReleaseError, match="beta is include_gated"):
+        collect(tmp_path, "9.9.0", registry)
+
+
+def test_cli_release_check_reads_the_gated_registry_and_forbidden_ids(tmp_path, series, capsys):
+    corpus(tmp_path)
+    _, out, _ = build(tmp_path)
+    ids = [r["id"] for r in csv.DictReader((out / "index.csv").open(encoding="utf-8"))]
+    forbid = tmp_path / "ids.txt"
+    forbid.write_text("id\n" + ids[1] + "\n")
+    rc = main(
+        [
+            "--root",
+            str(tmp_path),
+            "release",
+            "check",
+            "--version",
+            "9.9.0",
+            "--path",
+            str(out),
+            "--forbid-ids",
+            str(forbid),
+        ]
+    )
+    text = capsys.readouterr().out
+    assert rc == 1 and "1 ids of the gated companion" in text
+    assert f"{ids[1]} is a row of the gated companion" in text

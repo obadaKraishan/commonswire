@@ -56,6 +56,30 @@ def cmd_evidence_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evidence_pages(args: argparse.Namespace) -> int:
+    from commonswire.evidence import Candidate, EvidencePaths, fetch_pages
+    from commonswire.http import make_client
+
+    root = Path(args.root)
+    if not (root / "data" / "raw").exists():
+        print(
+            "data/raw is missing. Mount the data drive (data/raw links to it) and try again.",
+            file=sys.stderr,
+        )
+        return 2
+    cand = Candidate(args.source_id, args.source_id, args.homepage, "news", ())
+    client = make_client(root, byte_budget=args.max_mb * 1024 * 1024)
+    client.max_retries = 0
+    counts = fetch_pages(
+        client, cand, list(args.urls), EvidencePaths(root, args.date), role=args.role
+    )
+    summary = ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "nothing new"
+    print(
+        f"pages: {summary}; {client.requests_sent} requests, {client.bytes_used:,} bytes this run"
+    )
+    return 0 if set(counts) <= {"ok", "already"} else 1
+
+
 def cmd_evidence_extract(args: argparse.Namespace) -> int:
     from commonswire.evidence import extract_evidence
 
@@ -104,7 +128,9 @@ def cmd_sources_check(args: argparse.Namespace) -> int:
     for msg in problems:
         print(f"problem: {msg}")
     counts = Counter(s.status for s in sources)
-    summary = ", ".join(f"{counts[k]} {k}" for k in ("include", "pending", "exclude"))
+    summary = ", ".join(
+        f"{counts[k]} {k}" for k in ("include", "include_gated", "pending", "exclude")
+    )
     print(f"{args.sources}: {len(sources)} sources ({summary}), {len(problems)} problems")
     return 0 if not problems else 1
 
@@ -1348,10 +1374,10 @@ def cmd_release_build(args: argparse.Namespace) -> int:
 
 
 def cmd_release_check(args: argparse.Namespace) -> int:
-    from commonswire.release import verify
+    from commonswire.release import registry_statuses, verify
 
     root = Path(args.root)
-    out = root / "data" / "release" / args.version
+    out = Path(args.path) if args.path else root / "data" / "release" / args.version
     if not (out / "manifest.json").exists():
         print(f"no release at {out}; run commonswire release build first", file=sys.stderr)
         return 2
@@ -1372,7 +1398,20 @@ def cmd_release_check(args: argparse.Namespace) -> int:
         report = None
     else:
         report = _corpus_report(root)
-    problems = verify(out, report)
+    gated = [
+        s
+        for s, status in registry_statuses(root / "data" / "sources.csv").items()
+        if status == "include_gated"
+    ]
+    forbid: list[str] = []
+    if args.forbid_ids:
+        forbid = [
+            line.strip()
+            for line in Path(args.forbid_ids).read_text(encoding="utf-8").splitlines()
+            if line.strip() and line.strip() != "id"
+        ]
+        print(f"guard: {len(forbid)} ids of the gated companion must not be in this version")
+    problems = verify(out, report, gated=gated, forbid_ids=forbid)
     for problem in problems:
         print(f"check failed: {problem}")
     print(f"release {args.version}: " + ("all checks passed" if not problems else "problems found"))
@@ -1637,6 +1676,16 @@ def build_parser() -> argparse.ArgumentParser:
     fetch.add_argument("--url", action="append", help="SOURCE_ID=URL: also read this page")
     fetch.add_argument("--max-mb", type=int, default=200, help="stop after this many megabytes")
     fetch.set_defaults(func=cmd_evidence_fetch)
+    pages = ev_sub.add_parser(
+        "pages", help="read exactly the pages given (and robots.txt), once each, nothing else"
+    )
+    pages.add_argument("source_id")
+    pages.add_argument("urls", nargs="+", metavar="URL")
+    pages.add_argument("--homepage", required=True, help="the source's homepage (robots.txt row)")
+    pages.add_argument("--role", default="page", help="the role recorded in pages.csv")
+    pages.add_argument("--date", default=_today(), help="the check date (default: today)")
+    pages.add_argument("--max-mb", type=int, default=20, help="stop after this many megabytes")
+    pages.set_defaults(func=cmd_evidence_pages)
     extract = ev_sub.add_parser("extract", help="turn saved pages into text and keyword lines")
     extract.add_argument("--date", default=_today())
     extract.add_argument("--only", help="comma-separated source ids")
@@ -1848,6 +1897,11 @@ def build_parser() -> argparse.ArgumentParser:
     rf.set_defaults(func=cmd_release_build_from)
     rc = rel_sub.add_parser("check", help="check a written version against its manifest")
     rc.add_argument("--version", required=True)
+    rc.add_argument("--path", help="the version's folder (default: data/release/VERSION)")
+    rc.add_argument(
+        "--forbid-ids",
+        help="a file of ids, one a line (the gated companion's): the check fails if any is here",
+    )
     rc.set_defaults(func=cmd_release_check)
     rk = rel_sub.add_parser("kaggle", help="prepare the Kaggle folder of a version (no upload)")
     rk.add_argument("--version", required=True)
