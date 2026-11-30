@@ -498,9 +498,11 @@ def pull(
     if state.get("refusal"):
         r = state["refusal"]
         res.status, res.reason = "latched", f"a refusal on {r['day']} is not cleared"
+        store.log_line(res.line())
         return res
     if state.get("last_pull_day") == day:
         res.status, res.reason = "already", "the day's pull has run"
+        store.log_line(res.line())
         return res
     entries = store.feeds()
     gated = {sid: s for sid, s in registry.items() if s.status == GATED_STATUS}
@@ -852,6 +854,7 @@ def replay(
     store.save_stories(stories)
     store.add_third_party(rows)
     res.stories_after = len(stories)
+    store.log_line(res.line() + f" (no request; earlier files kept as *.before-{stamp})")
     return res
 
 
