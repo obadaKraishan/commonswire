@@ -43,3 +43,6 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# The gated companion's local store (stories, raw feeds, state): never committed.
+data/nc-nd/
