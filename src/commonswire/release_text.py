@@ -213,18 +213,19 @@ def card(
     third_party: int,
     update: dict[str, object] | None = None,
     series_from: str | None = None,
+    layer: bool | None = None,
 ) -> str:
     """The dataset card of a release, with the Hugging Face metadata block on top. ``update``
     (from ``commonswire update``) adds a short section on what changed since the version it
     was built from: ``from_version``, ``window_days``, ``as_of``, the counts ``new``,
     ``changed``, ``removed`` and ``taken_down``, and ``count_check`` (``baseline``, ``sources``,
     ``years_checked``, ``drops``, ``rows_removed``). Series 0.3 on has its own card
-    (:mod:`commonswire.card03`, with ``series_from``); older series keep this one, word for
-    word."""
+    (:mod:`commonswire.card03`, with ``series_from`` and ``layer``, the easy-access layer's
+    "Start here"); older series keep this one, word for word."""
     if _series(release.version) >= CARD03_FROM:
         from commonswire import card03
 
-        return card03.card(release, registry, third_party, update, series_from)
+        return card03.card(release, registry, third_party, update, series_from, layer=layer)
     f = facts(release, registry, third_party)
     update_section = ""
     if update:

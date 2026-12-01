@@ -171,16 +171,57 @@ def _edition_label(registry: dict[str, Source], s: str) -> str:
     return f"{pub_name(registry, src.edition_of)} in {_language_of(registry, s)}"
 
 
+def short_text_lines(
+    release: Release, registry: dict[str, Source], f: dict[str, object], by_src: Counter[str]
+) -> str:
+    """The Limitations lines on short texts: one for each source of at least 1,000 rows where
+    one in ten or more has fewer than :data:`SHORT_TEXT` characters. Each line gives its count
+    and its denominator, both from the version's own rows. A main site whose language editions
+    are in the version is named as that site ("Global Voices' English site"), never as the
+    whole publisher, so the share reads as the site's."""
+    out = ""
+    has_editions = {registry[s].edition_of for s in release.sources if registry[s].edition_of}
+    short: Counter[str] = f["short_by_source"]  # type: ignore[assignment]
+    median: dict[str, int] = f["median_words"]  # type: ignore[assignment]
+    for s in release.sources:
+        n, tot = short.get(s, 0), by_src.get(s, 0)
+        if tot >= 1000 and n / tot >= 0.1:
+            label = (
+                f"{_possessive(pub_name(registry, s))} {_language_of(registry, s)} site"
+                if s in has_editions
+                else _edition_label(registry, s)
+            )
+            out += (
+                _wrap(
+                    f"- {_n(n)} of the {_n(tot)} rows of {label} ({round(100 * n / tot)}%) "
+                    f"have fewer than {SHORT_TEXT} characters of text"
+                    + (f": {SHORT_REASONS[s]}" if s in SHORT_REASONS else "")
+                    + f"; the median row has {median[s]} words. Filter by length if you need "
+                    "full stories."
+                )
+                + "\n"
+            )
+    return out
+
+
 def card(
     release: Release,
     registry: dict[str, Source],
     third_party: int,
     update: dict[str, object] | None = None,
     series_from: str | None = None,
+    *,
+    layer: bool | None = None,
 ) -> str:
     """The dataset card of a series 0.3 version (see :func:`commonswire.release_text.card`
     for ``update``); ``series_from`` is the version of the series before that it was built
-    from (``release build-from``), named in the section on what changed."""
+    from (``release build-from``), named in the section on what changed. With the easy-access
+    layer (``layer``; by default every version from 0.3.2 on), the card opens with "Start
+    here" right after its first paragraph, and the version's own lines follow under "About
+    this version"."""
+    from commonswire import access
+
+    with_layer = access.wanted(release.version) if layer is None else layer
     f = facts(release, registry, third_party)
     rows = [r for config in release.rows.values() for r in config]
     total = int(f["rows"])  # type: ignore[call-overload]
@@ -308,22 +349,7 @@ def card(
     # --- The rules.
     rules = _rules_section(release, registry, held_pairs, held_reasons, by_src)
 
-    # --- Limitations: short texts.
-    short_lines = ""
-    for s in release.sources:
-        n, tot = f["short_by_source"].get(s, 0), by_src.get(s, 0)  # type: ignore[union-attr]
-        if tot >= 1000 and n / tot >= 0.1:
-            short_lines += (
-                _wrap(
-                    f"- {round(100 * n / tot)}% of the {_edition_label(registry, s)} rows "
-                    f"({_n(n)}) have fewer than {SHORT_TEXT} characters of text"
-                    + (f": {SHORT_REASONS[s]}" if s in SHORT_REASONS else "")
-                    + "; the median row "
-                    f"has {f['median_words'][s]} words. Filter by length if you need full "  # type: ignore[index]
-                    "stories."
-                )
-                + "\n"
-            )
+    short_lines = short_text_lines(release, registry, f, by_src)
     variables = ", ".join(f"`{c}`" for c in columns(release.version)[19:])
     withheld = sum(held_reasons.values())
     pairs_word = "pair" if f["near_pairs"] == 1 else "pairs"
@@ -390,6 +416,11 @@ def card(
     cite_bib = citation.bibtex(release.version)
     cite_doi = _wrap(citation.software_sentence())
     cite_credit = _wrap(citation.credit_request())
+    start_block = (
+        access.start_here(release.version, access.facts(release)) + "\n\n## About this version\n"
+        if with_layer
+        else ""
+    )
 
     return f"""---
 pretty_name: CommonsWire
@@ -416,7 +447,7 @@ CommonsWire is a full-text corpus of news articles whose publishers allow their 
 shared again. Each row is one article: its body text as published, its metadata, its license,
 and the credit line its publisher asks for.
 
-{intro}
+{start_block}{intro}
 
 - **Curated by:** Obada Kraishan, College of Media and Communication, Texas Tech University
   ({citation.ORCID}).
