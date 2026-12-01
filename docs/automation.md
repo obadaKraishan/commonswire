@@ -156,9 +156,13 @@ drive.
    - every row is validated and its credit line checked against its source's template;
    - near-duplicates are flagged over every row, new and old;
    - the card says what changed ("This update");
+   - from 0.3.2 on, the easy-access layer is written with it (`docs/release-layout.md`): the
+     start-here sample as CSV and workbook, `codebook.csv`, and a gzipped CSV per
+     configuration and publication year, and the card opens with "Start here";
    - the manifest is written.
 
-   Then `release check` runs on the files, and Hugging Face's validator on the card.
+   Then `release check` runs on the files (from 0.3.2 on it fails when a file of the layer is
+   missing or says what its Parquet rows do not), and Hugging Face's validator on the card.
 5. **It stops after the build** when:
    - a source refused, failed or ran over its byte budget (100 MB a source, 300 MB a run), or
      a drop in its counts needed more requests than the run allows (section 5). That source's
@@ -372,6 +376,20 @@ The repository variable `CW_DELIVERY_MODE` chooses the mode:
   - a problem the checks do not catch reaches users at once;
   - the Hugging Face token must be able to write, and it sits in the job that also reads the
     sources' pages.
+
+**The weekly routine.** Each Monday's run opens the draft pull request "CommonsWire 0.3.N".
+Its description gives the counts of the run and, under "Files against 0.3.M", the files the
+version adds, changes and removes (a folder of several year files is given as the folder, its
+count and its first and last name). The upload replaces `data/**` and `csv/**`, so a file the
+new version no longer has cannot stay behind. The maintainer reads the counts, looks at the
+files, takes the pull request out of draft and merges it.
+
+**The first version with the easy-access layer** is 0.3.2, from the scheduled run of Monday
+2026-12-07. Its pull request adds the layer's files (`00_start_here_sample.csv` and `.xlsx`,
+`codebook.csv`, and `csv/by/`, `csv/by-sa/` and `csv/pd/` with one file a publication year).
+Before merging it, the maintainer looks at the card's first screen on the pull request
+("Start here" opens the card) and at the file list. Later weeks replace only the year files
+whose rows changed.
 
 In both modes the Kaggle mirror is updated by hand (`kaggle-mirror.yml` stays off), about
 once a month and at each minor release, and minor releases (0.3.0 and on) are tagged by hand.
