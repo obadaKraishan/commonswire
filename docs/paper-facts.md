@@ -1,4 +1,4 @@
-# Paper facts: CommonsWire 0.3.0
+# Paper facts: CommonsWire 0.3.0 and 0.3.1
 
 Every figure the 0.3.0 card and the method give, with the file it comes from and that
 file's date. Counts only: no article text, title, name or address. The files of the build
@@ -209,3 +209,50 @@ script, never typed.
 | Rows removed | 0 | the dry run's summary.json (from the local 0.3.0, never uploaded) | 2026-11-25 |
 | Rows taken_down | 0 | the dry run's summary.json (from the local 0.3.0, never uploaded) | 2026-11-25 |
 | Count-check requests spent on drops | 0 | the dry run's summary.json (from the local 0.3.0, never uploaded) | 2026-11-25 |
+
+## Version 0.3.1
+
+The first weekly version of series 0.3, and the first to compare post counts with the
+version before: the English sources' counts were recorded by 0.2.3 (2026-11-23) and carried
+by 0.3.0; the language sites' counts were recorded for the first time in 0.3.1. Built by the
+weekly workflow (run 46490003455, started by hand on 2026-11-30), delivered as dataset pull
+request #4 and merged by the maintainer. The figures were computed by a script from 0.3.1's
+manifest.json and the pull request's description, both read signed out on 2026-11-30.
+
+| Figure | Value | From | Date |
+|---|---|---|---|
+| Rows (articles released) | 297,372 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows in configuration `by` | 291,985 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows in configuration `by-sa` | 3,046 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows in configuration `pd` | 2,341 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Built from version | 0.3.0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Window of the update (days) | 30 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Collected up to | 2026-11-30T18:58:20Z | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows new in this update | 94 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows changed in this update | 11 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows removed in this update | 0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows taken down in this update | 0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows given other-language versions in this update | 124 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Held rows not released | 44,221 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Sources asked (status updated) | 55 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Sources closed (not asked) | 7 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Requests | 636 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Bytes (MB) | 43.9 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Hosts asked | 54 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: sources counted | 53 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: sources compared with the version before (the first comparison) | 6 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: years compared | 80 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: drops found | 0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: rises found | 0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: rows checked after a drop | 0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: rows removed after a drop | 0 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: count requests of the compared sources | 86 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: sources counted for the first time (baselines: the language sites) | 47 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: years or totals recorded by the baselines | 59 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Count check: count requests of the baselines | 59 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Sources with no count check (closed, or read from their pages) | 9 | 0.3.1's manifest.json (Hugging Face commit 7c52401b) | 2026-11-30 |
+| Rows before and after (pull request) | 297,287 before, 297,372 after | the description of dataset pull request #4 (CommonsWire 0.3.1) | 2026-11-30 |
+| Count-check requests spent on drops (pull request) | 0 of 200 | the description of dataset pull request #4 (CommonsWire 0.3.1) | 2026-11-30 |
+| Checks (pull request) | all passed | the description of dataset pull request #4 (CommonsWire 0.3.1) | 2026-11-30 |
+| Pull request opened (UTC) | 2026-11-30T20:14:55Z | the description of dataset pull request #4 (CommonsWire 0.3.1) | 2026-11-30 |
+| Pull request merged (UTC) | 2026-11-30T23:28:57Z | the description of dataset pull request #4 (CommonsWire 0.3.1) | 2026-11-30 |
