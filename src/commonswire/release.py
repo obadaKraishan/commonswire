@@ -30,7 +30,7 @@ import json
 import os
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -710,10 +710,19 @@ def write_release(
     licenses_md: str,
     extra: Mapping[str, object] | None = None,
     extra_files: Mapping[str, bytes] | None = None,
+    layer: bool | None = None,
+    say: Callable[[str], None] | None = None,
 ) -> dict[str, object]:
     """Write the files of a checked release under ``out`` and return the manifest. ``extra``
     adds keys to the manifest (an update's counts), before the list of files; ``extra_files``
-    adds files (series 0.3: ``changes.csv``)."""
+    adds files (series 0.3: ``changes.csv``). ``layer`` writes the easy-access layer
+    (:mod:`commonswire.access`); by default every version from 0.3.2 on has it, so an older
+    version is written with the same bytes as before. ``say`` hears the layer's files, size and
+    time (never written to the manifest, so the same rows give the same bytes)."""
+    import time
+
+    from commonswire import access
+
     if not release.checks.ok:
         raise ReleaseError("the checks failed: " + "; ".join(release.checks.problems()))
     files: dict[str, bytes] = {}
@@ -755,6 +764,24 @@ def write_release(
     out.mkdir(parents=True, exist_ok=True)
     for name, body in sorted(files.items()):
         _write_atomic(out / name, body)
+    entries: list[dict[str, object]] = [
+        {"path": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+        for name, body in sorted(files.items())
+    ]
+    access_block: dict[str, object] = {}
+    if access.wanted(release.version) if layer is None else layer:
+        started = time.monotonic()
+        layer_entries, info = access.write_layer(
+            release, out, files["sources.csv"], files.get("changes.csv")
+        )
+        if say:
+            size = sum(int(e["bytes"]) for e in layer_entries)
+            say(
+                f"easy-access layer: {len(layer_entries)} files, {size / 1e6:,.1f} MB, "
+                f"{time.monotonic() - started:,.0f} s"
+            )
+        entries = sorted([*entries, *layer_entries], key=lambda e: str(e["path"]))
+        access_block = {"access": info}
     manifest = {
         "name": "CommonsWire",
         "version": release.version,
@@ -776,18 +803,127 @@ def write_release(
             else {}
         ),
         **(extra or {}),
-        "files": [
-            {"path": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
-            for name, body in sorted(files.items())
-        ],
+        **access_block,
+        "files": entries,
     }
     _write_atomic(out / "manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
     return manifest
 
 
+#: The manifest keys :func:`write_release` writes itself; any other key came from ``extra``.
+_OWN_KEYS = frozenset(
+    {
+        "name",
+        "version",
+        "as_of",
+        "sources",
+        "configurations",
+        "rows",
+        "rows_by_configuration",
+        "rows_by_source",
+        "rows_by_license",
+        "held_rows_not_released",
+        "held_rows_by_reason",
+        "removed_rows_not_released",
+        "taken_down_rows_not_released",
+        "exact_duplicates_dropped",
+        "near_duplicate_threshold",
+        "near_duplicate_pairs_across_sources",
+        "copies_left_out",
+        "access",
+        "files",
+    }
+)
+#: The keys of an update's block the card is given (the rest are the run's own records).
+_CARD_UPDATE_SKIP = ("since", "sources", "requests")
+
+
+def reload(folder: Path) -> tuple[Release, dict]:
+    """A written version as a :class:`Release` again, from its own files (no request): its
+    rows from the Parquet files, in their order, and its counts from its manifest."""
+    import pyarrow.parquet as pq
+
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    rows: dict[str, list[dict]] = {c: [] for c in CONFIGURATIONS}
+    for config, names in manifest["configurations"].items():
+        for name in names:
+            rows.setdefault(config, []).extend(pq.read_table(folder / name).to_pylist())
+    checks = Checks()
+    checks.held = Counter(manifest.get("held_rows_not_released", {}))
+    checks.held_reasons = Counter(manifest.get("held_rows_by_reason", {}))
+    checks.removed = Counter(manifest.get("removed_rows_not_released", {}))
+    checks.taken_down = Counter(manifest.get("taken_down_rows_not_released", {}))
+    checks.exact_duplicates = Counter(manifest.get("exact_duplicates_dropped", {}))
+    checks.copies = Counter(manifest.get("copies_left_out", {}))
+    checks.held_pairs = Counter(
+        (h["source_id"], h["reason"]) for h in manifest.get("held_rows", [])
+    )
+    release = Release(
+        version=manifest["version"],
+        sources=tuple(manifest["sources"]),
+        rows=rows,
+        checks=checks,
+        near_duplicate_pairs=int(manifest.get("near_duplicate_pairs_across_sources", 0)),
+    )
+    return release, manifest
+
+
+def rebuild(
+    src: Path,
+    out: Path,
+    *,
+    layer: bool | None = None,
+    say: Callable[[str], None] | None = None,
+) -> tuple[dict, list[str]]:
+    """Write a version again with this code, from its own files (``src``) into ``out``, with
+    no request: the same rows, registry, counts and ``changes.csv``, a card and LICENSES.md
+    made again, and (with ``layer``, or by default from 0.3.2 on) the easy-access layer.
+    Returns the new manifest and the problems :func:`verify` finds in ``out``."""
+    from commonswire.release_text import card, licenses_md
+    from commonswire.sources import load_sources
+
+    if out.exists() and any(out.iterdir()):
+        raise ReleaseError(f"{out} is not empty: rebuild into a new folder")
+    release, manifest = reload(src)
+    registry = load_sources(src / "sources.csv")
+    update = manifest.get("update")
+    card_update = (
+        {k: v for k, v in update.items() if k not in _CARD_UPDATE_SKIP}
+        if isinstance(update, dict)
+        else None
+    )
+    extra = {k: v for k, v in manifest.items() if k not in _OWN_KEYS}
+    changes = src / "changes.csv"
+    new = write_release(
+        release,
+        out,
+        src / "sources.csv",
+        registry,
+        card=card(
+            release,
+            registry,
+            int(manifest.get("third_party_dropped", 0)),
+            update=card_update,
+            series_from=manifest.get("series_from"),
+            layer=layer,
+        ),
+        licenses_md=licenses_md(release, registry),
+        extra=extra,
+        extra_files={"changes.csv": changes.read_bytes()} if changes.exists() else None,
+        layer=layer,
+        say=say,
+    )
+    return new, verify(out)
+
+
 _FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 _CODE_SPAN = re.compile(r"`[^`\n]*`")
 _HTML = re.compile(r"<!--|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>")
+
+
+def outside_code(markdown: str) -> str:
+    """A Markdown text without its fenced code blocks."""
+    return _FENCE.sub("", markdown)
 
 
 def raw_html(markdown: str) -> list[str]:
@@ -902,6 +1038,10 @@ def verify(
         listed_rows = manifest["rows_by_configuration"].get(config)
         if n != listed_rows:
             problems.append(f"{config}: {n} rows in the files, {listed_rows} in the manifest")
+    from commonswire import access
+
+    if access.wanted(manifest["version"]) or "access" in manifest:
+        problems.extend(access.problems(out, manifest))
     if corpus_report is not None:
         for s in manifest["sources"]:
             v = corpus_report["sources"].get(s, {})

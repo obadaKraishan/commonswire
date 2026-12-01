@@ -806,6 +806,8 @@ class UpdateResult:
     count_used: int = 0
     #: Rows whose other-language versions this run added (series 0.3 on).
     versions_added: int = 0
+    #: The files of the new version against the previous one: new, changed and removed paths.
+    files: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def ready_to_deliver(self) -> bool:
@@ -854,6 +856,7 @@ class UpdateResult:
             "requests": self.requests,
             "out": self.out,
             "size_bytes": self.size_bytes,
+            "files": self.files,
         }
 
     def markdown(self, max_ids: int = 40) -> str:
@@ -919,6 +922,16 @@ class UpdateResult:
             if got:
                 more = f" and {len(got) - max_ids} more" if len(got) > max_ids else ""
                 lines.append(f"- {name.replace('_', ' ')} ids: {', '.join(got[:max_ids])}{more}")
+        if self.files:
+            lines += [
+                "",
+                f"Files against {self.from_version}: "
+                + ", ".join(f"{len(self.files.get(k, []))} {k}" for k in FILE_KINDS)
+                + ".",
+            ]
+            for kind in FILE_KINDS:
+                if self.files.get(kind):
+                    lines.append(f"- {kind}: {grouped_paths(self.files[kind])}")
         lines += ["", "Checks: " + ("all passed" if not self.checks else "; ".join(self.checks))]
         hosts = ", ".join(
             f"{h} {sum(d['requests'] for d in v.values())} requests "
@@ -1273,7 +1286,9 @@ def run_update(
         licenses_md=licenses_md(rel, registry),
         extra=extra,
         extra_files=extra_files or None,
+        say=say,
     )
+    res.files = file_changes(manifest["files"], manifest_out["files"])  # type: ignore[arg-type]
     for problem in verify(out):
         res.stop(f"release check: {problem}")
     res.checks = [r for r in res.stop_reasons if r.startswith(("check failed", "release check"))]
@@ -1282,6 +1297,36 @@ def run_update(
     if res.status == "ready" and not any(changes.values()):
         res.status = "unchanged"
     return _finish(res, clock)
+
+
+FILE_KINDS = ("new", "changed", "removed")
+
+
+def file_changes(before: list[dict], after: list[dict]) -> dict[str, list[str]]:
+    """The paths a version adds, changes (by SHA-256) and drops against the one before."""
+    old = {f["path"]: f["sha256"] for f in before}
+    new = {f["path"]: f["sha256"] for f in after}
+    return {
+        "new": sorted(p for p in new if p not in old),
+        "changed": sorted(p for p in new if p in old and new[p] != old[p]),
+        "removed": sorted(p for p in old if p not in new),
+    }
+
+
+def grouped_paths(paths: list[str]) -> str:
+    """Paths for a summary: files in a folder of several are given as the folder, their count
+    and the first and last name (``csv/by/`` 23 files, by-2004.csv.gz to by-2026.csv.gz)."""
+    folders: dict[str, list[str]] = {}
+    for path in sorted(paths):
+        head, _, name = path.rpartition("/")
+        folders.setdefault(head, []).append(name)
+    parts = []
+    for head, names in folders.items():
+        if head and len(names) > 2:
+            parts.append(f"`{head}/` ({len(names)} files, {names[0]} to {names[-1]})")
+        else:
+            parts += [f"`{head + '/' if head else ''}{n}`" for n in names]
+    return ", ".join(parts)
 
 
 def merged_source(merged: dict[str, dict[str, dict]], rid: str) -> str:

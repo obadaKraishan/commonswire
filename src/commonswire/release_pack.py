@@ -159,7 +159,12 @@ ROW_COLUMNS = (
     ("license_url", "url", "The license's legal text (the Public Domain Mark for public domain)"),
     ("credit_line", "string", "The attribution to keep with the text, as the source asks"),
     ("text", "string", "The body text, words unchanged; paragraphs separated by a blank line"),
-    ("content_hash", "string", "SHA-256 of text, to spot changed articles between versions"),
+    (
+        "content_hash",
+        "string",
+        "SHA-256 of the text in Unicode NFC form, encoded as UTF-8, to spot changed articles "
+        "between versions",
+    ),
     ("status", "string", "live, or changed if the source edited the text after collection"),
     ("near_duplicates", "string", "Ids of very similar articles in other sources (a list)"),
     ("publisher_section", "string", "The section label as the publisher printed it, if any"),
@@ -171,13 +176,29 @@ ROW_COLUMNS = (
     ("original_url", "url", "For a translation, the version it was made from; else empty"),
     ("other_versions", "string", "The article's versions in other languages (a list of URLs)"),
 )
+CODEBOOK_COLUMNS = (
+    (
+        "table",
+        "string",
+        "The file or table: articles (Parquet files, CSV files, the sample), "
+        "index.csv, changes.csv, sources.csv, or the workbook",
+    ),
+    ("column", "string", "The column's name"),
+    ("type", "string", "Its type, and how the CSV files write it"),
+    ("meaning", "string", "What it holds"),
+    ("allowed_values", "string", "Its values in this version, or their form"),
+)
 INDEX_COLUMNS = (
     ("id", "id", "The article's id, as in the Parquet files"),
     ("source_id", "string", "The source, as in sources.csv"),
     ("configuration", "string", "The license class it is in: by, by-sa or pd"),
     ("url", "url", "The article at its source"),
     ("license", "string", "The article's license"),
-    ("content_hash", "string", "SHA-256 of the article's text"),
+    (
+        "content_hash",
+        "string",
+        "SHA-256 of the article's text in Unicode NFC form, encoded as UTF-8",
+    ),
     ("published_at", "datetime", "When the source published it (UTC)"),
 )
 CHANGE_COLUMNS = (
@@ -283,7 +304,23 @@ def _describe(path: str, manifest: dict | None = None) -> str:
             "by-sa": f"Articles under {words}, one row each, with its license and credit line",
             "pd": "Public-domain articles, one row each, with a credit line kept as a courtesy",
         }.get(config, "Articles, one row each")
+    from commonswire import access
+
+    m = re.match(r"^commonswire-(by-sa|by|pd)\.csv$", path)
+    if m:
+        return (
+            f"Every article of the {m.group(1)} configuration as plain CSV, with every column "
+            "(rows by publication year, then id)"
+        )
+    m = re.match(r"^csv/([^/]+)/[^/]+-(\d{4})\.csv\.gz$", path)
+    if m:
+        return f"The {m.group(1)} articles published in {m.group(2)}, as gzipped CSV"
     return {
+        access.SAMPLE_FILE: "Start here: about a thousand articles, a uniform random sample, with "
+        "every column and the whole text; opens in Excel (UTF-8 with a byte order mark)",
+        access.SAMPLE_BOOK: "The same sample as an Excel workbook, with a Read me sheet and a "
+        "Fields sheet",
+        access.CODEBOOK_FILE: "Every column of every file: its type, meaning and allowed values",
         "index.csv": "Every row's id, source, configuration, URL, license and hash, without text",
         "sources.csv": "The source registry: every source checked, its evidence and its status",
         "changes.csv": "Every article's changes by version (new, changed, removed, withdrawn)",
@@ -357,21 +394,44 @@ def _card_section(body: str, heading: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-def kaggle_description(manifest: dict, card: str) -> str:
+def kaggle_description(
+    manifest: dict,
+    card: str,
+    files: list[tuple[str, str]] | None = None,
+    kaggle_csv: dict[str, int | None] | None = None,
+) -> str:
     """The Kaggle page's description (series 0.3 on): Markdown with headings, "How to cite"
     near the top (opening with the data set's citation), and the card's own sections on what
     it is, the licenses, the limits and contact lifted word for word. The full card is on
-    Hugging Face."""
-    from commonswire import citation
+    Hugging Face. A version with the easy-access layer opens with "Start here" (Kaggle's file
+    names; ``kaggle_csv`` says which configurations have a plain CSV) and lists the folder's
+    own ``files`` (name, description)."""
+    from commonswire import access, citation
+
+    def no_cite(text: str) -> str:
+        return "\n".join(x for x in text.splitlines() if not x.startswith("- **How to cite:**"))
 
     body = card_body(card)
-    intro = body.split("\n## ", 1)[0].split("\n", 2)[-1].strip()
-    intro = "\n".join(x for x in intro.splitlines() if not x.startswith("- **How to cite:**"))
+    intro = no_cite(body.split("\n## ", 1)[0].split("\n", 2)[-1].strip())
     configs = manifest["rows_by_configuration"]
-    files = [
-        f"- `{_flat_name(f['path'])}`: {_describe(f['path'], manifest)}"
-        for f in [*manifest["files"], {"path": "manifest.json"}]
-    ]
+    if files is None:
+        files = [
+            (_flat_name(f["path"]), _describe(f["path"], manifest))
+            for f in [*manifest["files"], {"path": "manifest.json"}]
+        ]
+    file_lines = [f"- `{name}`: {words}" for name, words in files]
+    layered = isinstance(manifest.get("access"), dict)
+    start = (
+        [
+            access.start_here(
+                manifest["version"], manifest["access"], kaggle=True, kaggle_csv=kaggle_csv
+            ),
+            "## About this version",
+            no_cite(_card_section(body, "About this version")),
+        ]
+        if layered
+        else []
+    )
     licenses = _card_section(body, "Configurations and licenses")
     must = (
         licenses[licenses.index("**What you must do**") :]
@@ -381,6 +441,7 @@ def kaggle_description(manifest: dict, card: str) -> str:
     parts = [
         f"# CommonsWire {manifest['version']}",
         intro,
+        *start,
         "## How to cite",
         citation.apa(manifest["version"]),
         f"```bibtex\n{citation.bibtex(manifest['version'])}\n```",
@@ -390,7 +451,7 @@ def kaggle_description(manifest: dict, card: str) -> str:
         f"{manifest['rows']:,} rows: `by` {configs['by']:,}, `by-sa` {configs['by-sa']:,}, "
         f"`pd` {configs['pd']:,} (one table per license class, one row per article). The "
         "files, as Kaggle names them:",
-        "\n".join(files),
+        "\n".join(file_lines),
         "## What it is, and what it is not",
         _card_section(body, "What it is, and what it is not"),
         "## Licenses: what you must do",
@@ -453,14 +514,38 @@ def cover_image(rows_by_configuration: dict[str, int], size: tuple[int, int] = C
     return _png(width, height, b"".join(rows))
 
 
-def kaggle_folder(release: Path, folder: Path, *, overwrite: bool = False) -> Path:
+def kaggle_folder(
+    release: Path,
+    folder: Path,
+    *,
+    overwrite: bool = False,
+    csv_limit: int | None = None,
+) -> Path:
     """Copy a release's files into ``folder`` under flat names, with dataset-metadata.json and
-    the cover image."""
+    the cover image. For a version with the easy-access layer: the start-here sample first, no
+    ``README.md`` (the description carries the card), no gzipped CSV (Kaggle unpacks a .gz on
+    upload) but one plain CSV per configuration, unless it would pass ``csv_limit`` bytes
+    (:data:`commonswire.access.KAGGLE_CSV_MAX`): that configuration stays Parquet only, and the
+    description says where its CSV files are."""
+    from commonswire import access
+
     manifest = json.loads((release / "manifest.json").read_text())
     entries = [*manifest["files"], {"path": "manifest.json"}]
+    layered = isinstance(manifest.get("access"), dict)
+    plain: set[str] = set()
+    if layered:
+        entries = [
+            f
+            for f in entries
+            if f["path"] != "README.md" and not f["path"].startswith(access.CSV_DIR + "/")
+        ]
+        first = [access.SAMPLE_FILE, access.SAMPLE_BOOK, access.CODEBOOK_FILE]
+        entries.sort(key=lambda f: first.index(f["path"]) if f["path"] in first else len(first))
+        plain = {access.kaggle_csv_name(c) for c in manifest["rows_by_configuration"]}
     names = {_flat_name(f["path"]) for f in entries}
-    _clean(folder, names | {"dataset-metadata.json", KAGGLE_COVER}, overwrite)
+    _clean(folder, names | plain | {"dataset-metadata.json", KAGGLE_COVER}, overwrite)
     resources = []
+    row_columns = _schema(manifest["configurations"]["by"][0], release)
     for f in entries:
         name = _flat_name(f["path"])
         shutil.copyfile(release / f["path"], folder / name)
@@ -468,10 +553,30 @@ def kaggle_folder(release: Path, folder: Path, *, overwrite: bool = False) -> Pa
             "path": name,
             "description": _describe(f["path"], manifest),
         }
-        columns = _schema(f["path"], release)
+        columns = row_columns if f["path"] == access.SAMPLE_FILE else _schema(f["path"], release)
+        if f["path"] == access.CODEBOOK_FILE:
+            columns = CODEBOOK_COLUMNS
         if columns:
             resource["schema"] = {"fields": _fields(columns)}
         resources.append(resource)
+    kaggle_csv: dict[str, int | None] | None = None
+    if layered:
+        limit = access.KAGGLE_CSV_MAX if csv_limit is None else csv_limit
+        kaggle_csv = access.kaggle_csvs(release, manifest, folder, limit=limit)
+        at = 3  # after the sample, the workbook and the codebook
+        for config, size in kaggle_csv.items():
+            if size is None:
+                continue
+            name = access.kaggle_csv_name(config)
+            resources.insert(
+                at,
+                {
+                    "path": name,
+                    "description": _describe(name, manifest),
+                    "schema": {"fields": _fields(row_columns or ROW_COLUMNS)},
+                },
+            )
+            at += 1
     card = (release / "README.md").read_text(encoding="utf-8")
     from commonswire.release import _series
     from commonswire.sources import load_sources
@@ -482,7 +587,18 @@ def kaggle_folder(release: Path, folder: Path, *, overwrite: bool = False) -> Pa
         "title": KAGGLE_TITLE,
         "id": KAGGLE_ID,
         "subtitle": KAGGLE_SUBTITLE,
-        "description": kaggle_description(manifest, card) if later else card_body(card),
+        "description": (
+            kaggle_description(
+                manifest,
+                card,
+                [(str(r["path"]), str(r["description"])) for r in resources],
+                kaggle_csv,
+            )
+            if later and layered
+            else kaggle_description(manifest, card)
+            if later
+            else card_body(card)
+        ),
         "isPrivate": False,
         "licenses": [{"name": "other"}],
         "keywords": KAGGLE_TAGS if later else ["news", "nlp", "text"],

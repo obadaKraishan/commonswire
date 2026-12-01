@@ -7,6 +7,31 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **The easy-access layer** (`commonswire.access`, `docs/release-layout.md`), in every version
+  from 0.3.2 on, written by `release build`, `release build-from` and the weekly `update`:
+  - `00_start_here_sample.csv`: about a thousand articles with every column, the text
+    included (a uniform random sample by a salted hash of the id; UTF-8 with a byte order
+    mark);
+  - `00_start_here_sample.xlsx`: the same rows, with a Read me sheet and a Fields sheet; a
+    cell over Excel's 32,767 characters is cut with a visible mark and flagged;
+  - `codebook.csv`: every column of the article table, `index.csv`, `changes.csv` and
+    `sources.csv`, with its type, meaning and allowed values from the version's own files;
+  - `csv/<configuration>/<configuration>-YYYY.csv.gz`: every article as CSV by configuration
+    and publication year, the same bytes for the same rows.
+
+  The card opens with "Start here" (which file for which need, how to open the files in Excel,
+  SPSS, Stata, R and Python, and three lines of R and of Python that stack the configurations
+  with each row's publisher), and so does the Kaggle description. `release check` fails on a
+  version from 0.3.2 on without the layer, and checks each CSV row against its Parquet row.
+  The manifest keeps the layer's facts under `access`. No new dependency: `commonswire.xlsx`
+  writes the workbook with the standard library.
+- **`release kaggle`** with the layer: the start-here sample first, no `README.md`, and one
+  plain CSV per configuration instead of the gzipped ones (Kaggle unpacks them), unless it
+  would pass 500 MB (that configuration stays Parquet only there). New `--path` and `--out`.
+- **`release rebuild --from DIR --out DIR [--layer]`**: writes a written version again with
+  this code, from its own files, with no request.
+- **The weekly pull request's description lists the files** the version adds, changes and
+  removes, and the upload replaces `csv/**` as it does `data/**`.
 - **CommonsWire NC-ND, the gated companion** (`docs/nc-nd.md`). It holds stories under
   NonCommercial or NoDerivatives licenses whose publishers allow research use in writing, and
   is a separate dataset gated on Hugging Face, so they never enter the open dataset.
@@ -47,6 +72,10 @@ All notable changes to this project are documented here. The format follows
   `replay` writes one too.
 
 ### Changed
+- **The card's short-text limitation** gives each count with its denominator, from the
+  version's own rows, and names a main site whose language editions are in the version as
+  that site: the Global Voices line now reads "N of the M rows of Global Voices' English
+  site", where it read as a share of all Global Voices rows.
 - **Series 0.3's registry is frozen** as `data/series/0.3/sources.csv`, a byte copy of
   0.3.0's. The weekly update builds with it, so `data/sources.csv` can change without stopping
   it.
