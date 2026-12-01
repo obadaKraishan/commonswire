@@ -11,6 +11,7 @@ collected later cannot slip into an older series:
 |---|---|
 | 0.1.x | English Wikinews, 360info, The Public Record, Balkan Diskurs, Factly, Alt News |
 | 0.2.x | the 0.1.x sources and Global Voices (0.2.0 published on 2026-11-14) |
+| 0.3.x | the 0.2.x sources, SciDev.Net, Africa Is a Country and the language editions (0.3.0 published on 2026-11-25) |
 
 Series 0.2 adds one column, `translators`, after `authors`; series 0.1 keeps the 18 columns
 version 0.1.0 was published with, and `release check` refuses files whose columns are not
@@ -56,6 +57,62 @@ add the update's counts to the previous version's, so they keep counting from th
 
 `release kaggle` copies these files under flat names (`commonswire-by.parquet`, ...) into
 `data/release/X.Y.Z-kaggle/` with `dataset-metadata.json` and a plain cover image.
+
+## The easy-access layer (from 0.3.2)
+Every version from 0.3.2 on (`commonswire.access`) also holds plain files for readers who do not
+use Parquet. The Parquet files stay the full release and the only files the card's
+configurations point at. `release build`, `release build-from` and `update` write the layer,
+and `release check` fails when one of its files is missing or says what its Parquet rows do
+not.
+
+```text
+00_start_here_sample.csv                    about a thousand articles, every column, the text
+                                            included; UTF-8 with a byte order mark (Excel)
+00_start_here_sample.xlsx                   the same rows; sheets Read me, Sample, Fields
+codebook.csv                                every column of every file: type, meaning, values
+csv/<configuration>/<configuration>-YYYY.csv.gz   every article as CSV, one file per
+                                            configuration and publication year (UTC)
+```
+
+- **The sample's rule:** a row is in when the first 8 bytes of SHA-256 of the salt
+  `commonswire-start-here-1` and its id, read as an unsigned integer, fall under
+  2^64 / 297. That gives about 1,000 of 0.3.1's 297,372 rows. The sample is uniform, not
+  balanced by publisher, language or year. It depends on the id alone, so it grows as slowly
+  as the corpus, and a row stays in it while it is released (with its current text). Rows are
+  sorted by id, and each keeps its own `license`, `license_url` and `credit_line`.
+- **The workbook:** a cell over Excel's 32,767 characters (counted as Excel counts them) is cut,
+  ending with a visible mark, and its row has `cut_in_excel` = 1. The CSV keeps the whole text.
+- **Cells:** in the CSV files and the workbook, a list (`authors`, `translators`,
+  `near_duplicates` and the other list columns) is JSON text, a time is `YYYY-MM-DDTHH:MM:SSZ`
+  (UTC), and an empty cell has no value. Line ends are LF.
+- **The same bytes for the same rows:** each year file's rows are sorted by id and gzipped at
+  level 6 with no time stamp and no file name, and the workbook's parts carry a fixed time. A
+  year whose rows did not change keeps its bytes, so a weekly version replaces only the years
+  that changed.
+- **The codebook** takes each column's meaning from the card's Fields (`ROW_COLUMNS`,
+  `INDEX_COLUMNS`, `CHANGE_COLUMNS` and `SOURCE_COLUMNS` in `release_pack.py`), and its allowed
+  values from the version's own files, so it cannot fall out of step with them.
+- **The manifest** lists every file of the layer with its size and SHA-256, and keeps its facts
+  under `access`: the sample's rows and rule, the cut cells and rows, the year files, and the
+  rows whose text is over Excel's limit. Timings are printed, never written there.
+- **The card** opens with "Start here", right after its first paragraph:
+  - which file for which need;
+  - what Parquet is;
+  - how to open the files in Excel, SPSS, Stata, R and Python;
+  - three lines of base R and three of pandas that stack the three configurations into one
+    table with each row's publisher from `sources.csv`.
+
+  The version's own lines follow under "About this version".
+- **On Kaggle** (`release kaggle`):
+  - the start-here CSV is first, and there is no `README.md` (the description carries the
+    card's text, opening with the same "Start here" in Kaggle's file names);
+  - there are no `.gz` files, since Kaggle unpacks them on upload. Instead there is one plain
+    CSV per configuration (`commonswire-by-sa.csv`), its year files in order, unless it
+    would pass 500 MB. That configuration (`by`) stays Parquet only on Kaggle, and the
+    description points to its CSV files on Hugging Face.
+- `release rebuild --from DIR --out DIR [--layer]` writes a written version again with this
+  code, from its own files and with no request. That is how the layer was tested on 0.3.1
+  before the first weekly version carried it.
 
 **Zenodo** archives a GitHub release of the repository (code and registry milestones only, not
 every dataset version): the code and the source registry, **no article text and no index of the
