@@ -159,7 +159,12 @@ ROW_COLUMNS = (
     ("license_url", "url", "The license's legal text (the Public Domain Mark for public domain)"),
     ("credit_line", "string", "The attribution to keep with the text, as the source asks"),
     ("text", "string", "The body text, words unchanged; paragraphs separated by a blank line"),
-    ("content_hash", "string", "SHA-256 of text, to spot changed articles between versions"),
+    (
+        "content_hash",
+        "string",
+        "SHA-256 of the text in Unicode NFC form, encoded as UTF-8, to spot changed articles "
+        "between versions",
+    ),
     ("status", "string", "live, or changed if the source edited the text after collection"),
     ("near_duplicates", "string", "Ids of very similar articles in other sources (a list)"),
     ("publisher_section", "string", "The section label as the publisher printed it, if any"),
@@ -189,7 +194,11 @@ INDEX_COLUMNS = (
     ("configuration", "string", "The license class it is in: by, by-sa or pd"),
     ("url", "url", "The article at its source"),
     ("license", "string", "The article's license"),
-    ("content_hash", "string", "SHA-256 of the article's text"),
+    (
+        "content_hash",
+        "string",
+        "SHA-256 of the article's text in Unicode NFC form, encoded as UTF-8",
+    ),
     ("published_at", "datetime", "When the source published it (UTC)"),
 )
 CHANGE_COLUMNS = (
