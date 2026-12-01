@@ -458,6 +458,8 @@ def test_the_series_0_3_card_covers_languages_licenses_rules_and_how_to_cite(tmp
     flat = " ".join(text.split())
     heads = [x for x in text.splitlines() if x.startswith("## ")]
     assert heads == [
+        "## Start here",
+        "## About this version",
         "## What it is, and what it is not",
         "## The publishers",
         "## Languages",
@@ -503,8 +505,8 @@ def test_the_series_0_3_card_covers_languages_licenses_rules_and_how_to_cite(tmp
     assert "Alpha News's" not in text and "(English)'s" not in text
     for leftover in ("{_n(", "{f[", "{release", "{HF_", "{citation", "{chr(", "type: ignore"):
         assert leftover not in text, leftover
-    prose = [x for x in text.splitlines() if not x.startswith("|") and "https://" not in x]
-    assert max(len(x) for x in prose) <= 100
+    prose = [x for x in rel.outside_code(text).splitlines() if not x.startswith("|")]
+    assert max(len(x) for x in prose if "https://" not in x) <= 100
     lic = (out / "LICENSES.md").read_text()
     assert "**CC BY 4.0** (`by`)" in lic and "CC BY 2.5, 3.0 and 4.0" not in lic
     assert "| `by-sa` | CC BY-SA 4.0 (2) | 2 |" in lic
@@ -762,7 +764,8 @@ def test_kaggle_metadata_describes_files_columns_provenance_and_frequency(tmp_pa
     assert meta["keywords"] == rel_pack.KAGGLE_TAGS and len(meta["keywords"]) <= 5
     desc = meta["description"]
     heads = [x for x in desc.splitlines() if x.startswith("## ")]
-    assert heads[0] == "## How to cite" and "## What is inside" in heads
+    assert heads[:3] == ["## Start here", "## About this version", "## How to cite"]
+    assert "## What is inside" in heads
     cite = desc[desc.index("## How to cite") :].split("\n", 2)[2]
     assert cite.startswith("Kraishan, O. (2026). *CommonsWire: A full-text corpus")
     assert len(desc) <= rel_pack.DESCRIPTION_MAX and "config_name" not in desc
@@ -781,7 +784,8 @@ def test_kaggle_metadata_describes_files_columns_provenance_and_frequency(tmp_pa
     assert all(f["description"] and f["type"] for f in fields)
     assert by["index.csv"]["schema"]["fields"][2]["name"] == "configuration"
     assert len(by["sources.csv"]["schema"]["fields"]) == len(SOURCE_FIELDS)
-    assert "schema" not in by["README.md"] and by["README.md"]["description"]
+    assert "README.md" not in by  # the description carries the card
+    assert meta["resources"][0]["path"] == "00_start_here_sample.csv"  # Start here, first
     png = (k / "dataset-cover-image.png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     width, height = struct.unpack(">II", png[16:24])

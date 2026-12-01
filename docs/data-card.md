@@ -1,4 +1,4 @@
-# Data card: CommonsWire 0.3.0 and 0.2.0
+# Data card: CommonsWire 0.3.0 and 0.2.0, and the easy-access layer from 0.3.2
 
 The card in use is version 0.3.0's (published on 2026-11-25, tag `v0.3.0`): it is the second
 part of this file, "Version 0.3.0". The first part is the card of series 0.2, below.
@@ -601,7 +601,7 @@ and the originals follow their own rules.
 | `license`, `license_url` | the article's license and a link to its legal text |
 | `credit_line` | the attribution to keep with the text |
 | `text` | the body text, words unchanged; paragraphs separated by a blank line |
-| `content_hash` | SHA-256 of `text`, to spot changed articles between versions |
+| `content_hash` | SHA-256 of the text in Unicode NFC form, encoded as UTF-8 |
 | `status` | `live`, or `changed` if the source edited the text after it was first collected |
 | `near_duplicates` | ids of very similar articles in other sources (5-gram Jaccard 0.6 or more) |
 | `publisher_section` | the section label as the publisher printed it, if any |
@@ -715,3 +715,79 @@ Please also credit the newsrooms: keep each article's `credit_line` with any of 
 share, as its license asks.
 
 Version 0.3.0, collected up to 2026-11-25. Code: https://github.com/obadaKraishan/commonswire (Apache-2.0).
+
+# From version 0.3.2: "Start here" (the easy-access layer)
+
+From 0.3.2 (the weekly version of 2026-12-07 on), the card opens with "Start here" right
+after its first paragraph, and the lines that opened the card before (the version's size,
+curator, license, mirror, code and citation) follow under "About this version". The rest of
+the card is unchanged, except that each short-text line under Limitations gives its count and
+its denominator and names a main site with language editions as that site ("Global Voices'
+English site"). The files it names are described in `docs/release-layout.md`. Below is the
+section as the code writes it for version 0.3.1's own rows (a test build on 2026-11-30, never
+uploaded); each weekly version writes its own counts. The code blocks are shown as plain
+text here, word for word; the card marks them as R and Python.
+
+### Start here
+**Which file.**
+- **To look at articles in Excel or another spreadsheet:** `00_start_here_sample.csv`: 990 of
+  the 297,372 articles, with every column and the whole text. It is a uniform random sample by
+  article id (every article has the same chance), not a balanced one by publisher, language or
+  year. The same rows in Excel: `00_start_here_sample.xlsx`, with a Read me sheet and a Fields
+  sheet. Each row keeps its own `license`, `license_url` and `credit_line`: the licenses differ
+  from row to row, and the credit line stays with the text.
+- **For all 297,372 articles without Parquet:** the gzipped CSV files in `csv/`, one per
+  configuration and publication year (`csv/by/by-2026.csv.gz`; 41 files).
+- **For analysis:** the Parquet files in `data/` (`data/by/train-00000-of-00006.parquet` and
+  the rest; one folder per configuration), the full release, which the dataset viewer and
+  `load_dataset` read. Parquet is a compressed file format for tables that keeps each column's
+  type; R (arrow), Python (pandas) and DuckDB read it directly.
+- **What a column means:** `codebook.csv` (every column of every file: its type, meaning and
+  allowed values).
+- **Which articles, without text:** `index.csv`. **What changed, version by version:**
+  `changes.csv`. **The publishers and the evidence for their licenses:** `sources.csv`.
+
+Every file is on the Files and versions tab, or download them all with `hf download
+obadakr/commonswire --repo-type dataset --local-dir commonswire`.
+
+**Opening the files.**
+- **Excel:** open `00_start_here_sample.xlsx`. For a CSV file, use Data > From Text/CSV and
+  choose UTF-8; unzip a `.csv.gz` file first. A cell holds at most 32,767 characters: 100
+  articles of this version have longer texts (none of them is in the sample, so the workbook
+  cuts nothing). Read long texts in R, Python or Stata.
+- **SPSS:** File > Import Data > CSV Data, on an unzipped CSV file, with the encoding UTF-8.
+- **Stata:** `import delimited using "by-2026.csv", varnames(1) encoding(utf-8)
+  bindquote(strict) maxquotedrows(unlimited)`, on an unzipped CSV file (texts hold line breaks
+  inside quotes).
+- **R:** `read.csv("csv/by/by-2026.csv.gz", encoding = "UTF-8", na.strings = "")` reads a
+  gzipped CSV as it is; `arrow::read_parquet("data/by/train-00000-of-00006.parquet")` reads a
+  Parquet file.
+- **Python:** `pandas.read_parquet("data/by/train-00000-of-00006.parquet")`, or
+  `pandas.read_csv("csv/by/by-2026.csv.gz", keep_default_na=False)`.
+
+In the CSV files and the workbook, times are UTC (`2026-11-30T12:00:00Z`), a list (`authors`,
+`translators`, `near_duplicates` and the other list columns) is JSON text (`["A", "B"]`), and
+an empty cell has no value. `00_start_here_sample.csv` begins with a byte order mark, so Excel
+shows every script.
+
+**Every article in one table, with each row's publisher.** Run these in the folder you
+downloaded. In R (base R, no package), from the CSV files:
+
+```text
+f <- list.files("csv", pattern = "\\.csv\\.gz$", recursive = TRUE, full.names = TRUE)
+x <- do.call(rbind, lapply(f, function(p) cbind(read.csv(p, encoding = "UTF-8", na.strings = ""), configuration = basename(dirname(p)))))
+s <- read.csv("sources.csv", encoding = "UTF-8", na.strings = ""); s$publisher <- sub(" (English)", "", s$name[match(ifelse(is.na(s$edition_of), s$source_id, s$edition_of), s$source_id)], fixed = TRUE); x <- merge(x, s[c("source_id", "publisher")], by = "source_id", all.x = TRUE)
+```
+
+In Python (pandas), from the Parquet files:
+
+```text
+import pandas as pd; from pathlib import Path; d = Path("."); x = pd.concat([pd.read_parquet(p).assign(configuration=p.parent.name) for p in sorted(d.glob("data/*/*.parquet"))], ignore_index=True)
+s = pd.read_csv(d / "sources.csv", keep_default_na=False); s["publisher"] = s["edition_of"].where(s["edition_of"] != "", s["source_id"]).map(s.set_index("source_id")["name"]).str.removesuffix(" (English)")
+x = x.merge(s[["source_id", "publisher"]], on="source_id", how="left")
+```
+
+`x` has one row per article and two more columns: `configuration` (`by`, `by-sa` or `pd`) and
+`publisher` (the publisher's name from `sources.csv`; a language edition takes its main site's
+name, without the language that name may carry). Stacking every article takes several gigabytes
+of memory; read one file to start small.

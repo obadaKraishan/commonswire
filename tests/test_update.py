@@ -453,6 +453,10 @@ def test_a_week_of_new_changed_removed_and_credited_rows(tmp_path):
     assert "## This update" in readme and "4 new rows, 4 changed, 1 removed" in readme
     assert "### Bylines\n3 rows are held back because the source asks" in readme
     assert "4 were dropped in this version" in " ".join(readme.split())
+    # The weekly build carries the easy-access layer, and the summary lists the files.
+    assert readme.index("## Start here") < readme.index("## About this version")
+    assert (tmp_path / "next" / "00_start_here_sample.xlsx").exists() and "access" in m
+    assert "index.csv" in res.files["changed"] and "Files against 9.9.0:" in res.markdown()
     # No request to the closed source; the removal checks are logged by id, not address.
     assert not [c for c in w.site.calls if "wikinews" in c]
     with (tmp_path / "work" / "usage_log.csv").open(encoding="utf-8") as fh:
