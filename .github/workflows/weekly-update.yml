@@ -148,7 +148,7 @@ jobs:
           VERSION: ${{ steps.update.outputs.version }}
         run: |
           uv run --no-sync hf upload "$DATASET" "$RUNNER_TEMP/next" . --repo-type dataset \
-            --delete "data/**" --create-pr \
+            --delete "data/**" --delete "csv/**" --create-pr \
             --commit-message "CommonsWire $VERSION" \
             --commit-description "$(cat "$RUNNER_TEMP/work/summary.md")"
 
@@ -163,7 +163,7 @@ jobs:
           VERSION: ${{ steps.update.outputs.version }}
         run: |
           uv run --no-sync hf upload "$DATASET" "$RUNNER_TEMP/next" . --repo-type dataset \
-            --delete "data/**" \
+            --delete "data/**" --delete "csv/**" \
             --commit-message "CommonsWire $VERSION" \
             --commit-description "$(cat "$RUNNER_TEMP/work/summary.md")"
           uv run --no-sync hf repos tag create "$DATASET" "v$VERSION" --repo-type dataset \
