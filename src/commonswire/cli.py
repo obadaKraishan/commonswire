@@ -1424,15 +1424,41 @@ def cmd_release_kaggle(args: argparse.Namespace) -> int:
     from commonswire.release_pack import kaggle_folder
 
     root = Path(args.root)
-    out = root / "data" / "release" / args.version
+    out = Path(args.path) if args.path else root / "data" / "release" / args.version
     if not (out / "manifest.json").exists():
         print(f"no release at {out}; run commonswire release build first", file=sys.stderr)
         return 2
-    folder = kaggle_folder(
-        out, root / "data" / "release" / f"{args.version}-kaggle", overwrite=args.overwrite
-    )
+    target = Path(args.out) if args.out else root / "data" / "release" / f"{args.version}-kaggle"
+    folder = kaggle_folder(out, target, overwrite=args.overwrite)
     print(f"wrote {folder} (dataset-metadata.json and {len(list(folder.iterdir())) - 1} files)")
     return 0
+
+
+def cmd_release_rebuild(args: argparse.Namespace) -> int:
+    import time
+
+    from commonswire.release import ReleaseError, rebuild
+
+    started = time.monotonic()
+    try:
+        manifest, problems = rebuild(
+            Path(args.from_dir), Path(args.out), layer=args.layer, say=print
+        )
+    except ReleaseError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    seconds = time.monotonic() - started
+    files = manifest["files"]
+    size = sum(int(f["bytes"]) for f in files)  # type: ignore[union-attr]
+    access = manifest.get("access")
+    print(
+        f"rebuilt {manifest['version']} into {args.out}: {len(files)} files, "  # type: ignore[arg-type]
+        f"{size / 1e6:,.1f} MB, {seconds:,.0f} s; easy-access layer: " + ("yes" if access else "no")
+    )
+    for problem in problems:
+        print(f"check failed: {problem}")
+    print("all checks passed" if not problems else "problems found")
+    return 1 if problems else 0
 
 
 def cmd_release_zenodo(args: argparse.Namespace) -> int:
@@ -2123,7 +2149,27 @@ def build_parser() -> argparse.ArgumentParser:
     rk = rel_sub.add_parser("kaggle", help="prepare the Kaggle folder of a version (no upload)")
     rk.add_argument("--version", required=True)
     rk.add_argument("--overwrite", action="store_true", help="rewrite the folder's files")
+    rk.add_argument("--path", help="the version's folder (default: data/release/VERSION)")
+    rk.add_argument("--out", help="the Kaggle folder (default: data/release/VERSION-kaggle)")
     rk.set_defaults(func=cmd_release_kaggle)
+    rr = rel_sub.add_parser(
+        "rebuild",
+        help="write a written version again with this code, from its own files (no requests)",
+    )
+    rr.add_argument("--from", dest="from_dir", required=True, help="the written version")
+    rr.add_argument("--out", required=True, help="the new folder (new or empty)")
+    layer = rr.add_mutually_exclusive_group()
+    layer.add_argument(
+        "--layer",
+        dest="layer",
+        action="store_true",
+        default=None,
+        help="write the easy-access layer (by default: every version from 0.3.2 on)",
+    )
+    layer.add_argument(
+        "--no-layer", dest="layer", action="store_false", help="write no easy-access layer"
+    )
+    rr.set_defaults(func=cmd_release_rebuild)
     rz = rel_sub.add_parser(
         "zenodo",
         help="check .zenodo.json and the release archive for Zenodo's GitHub route (no upload)",
