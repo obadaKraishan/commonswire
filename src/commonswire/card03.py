@@ -543,7 +543,7 @@ pd = load_dataset("{HF_ID}", "pd", split="train")  # public domain
 | `license`, `license_url` | the article's license and a link to its legal text |
 | `credit_line` | the attribution to keep with the text |
 | `text` | the body text, words unchanged; paragraphs separated by a blank line |
-| `content_hash` | SHA-256 of `text`, to spot changed articles between versions |
+| `content_hash` | SHA-256 of the text in Unicode NFC form, encoded as UTF-8 |
 | `status` | `live`, or `changed` if the source edited the text after it was first collected |
 | `near_duplicates` | ids of very similar articles in other sources (5-gram Jaccard 0.6 or more) |
 | `publisher_section` | the section label as the publisher printed it, if any |

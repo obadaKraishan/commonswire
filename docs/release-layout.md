@@ -142,7 +142,7 @@ Zenodo's website, is `release zenodo --version X.Y.Z --website`: it writes
 | `license_url` | string | the license's legal text (the Public Domain Mark for public domain) |
 | `credit_line` | string | the attribution to keep with the text; exactly the source's template filled in |
 | `text` | string | body text, words unchanged, paragraphs separated by a blank line |
-| `content_hash` | string | SHA-256 of the text |
+| `content_hash` | string | SHA-256 of the text in Unicode NFC form, encoded as UTF-8 (the text itself is kept as published, not always in NFC) |
 | `status` | string | `live` or `changed` |
 | `near_duplicates` | list of strings | ids of rows in other sources with character 5-gram Jaccard of 0.6 or more |
 
