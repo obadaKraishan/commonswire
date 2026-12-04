@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from commonswire import citation
+
 DATASET = "obadakr/commonswire-nc-nd"
 OPEN_DATASET = "https://huggingface.co/datasets/obadakr/commonswire"
 FEEDS_PAGE = "https://statesnewsroom.com/rss-feeds/"
@@ -222,7 +224,12 @@ def card(info: Mapping[str, object]) -> str:
         "",
         "## How to cite",
         "",
-        "Please cite the companion and CommonsWire:",
+        citation.PAPER_FIRST,
+        "",
+        citation.paper_apa(),
+        "",
+        "To name the exact data you used, also cite the companion and its version, and "
+        "CommonsWire:",
         "",
         f"Kraishan, O. (2026). *CommonsWire NC-ND: CommonsWire's gated companion* (Version "
         f"{version}) [Data set]. Hugging Face. https://huggingface.co/datasets/{DATASET}",
