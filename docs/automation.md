@@ -27,8 +27,8 @@ Section 7 (coding costs) is a **DRAFT** that describes plans: no coding has been
   [Events that trigger workflows](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows)
 - **Scheduled runs stop on their own.** "In a public repository, scheduled workflows are
   automatically disabled when no repository activity has occurred in 60 days." The weekly run
-  commits nothing, so 60 days with no commit to this repository switch it off. The monthly
-  Dependabot pull requests, once merged, count as activity. A disabled workflow is enabled
+  commits nothing, so 60 days with no commit to this repository switch it off. Any merged
+  pull request counts as activity. A disabled workflow is enabled
   again from the Actions tab or with `gh workflow enable`.
   [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)
 - **Manual runs.** `workflow_dispatch` adds a "Run workflow" button once the workflow file is

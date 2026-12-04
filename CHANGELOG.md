@@ -95,6 +95,11 @@ All notable changes to this project are documented here. The format follows
 - `docs/paper-facts.md` says that 0.3.0 was published on the day it was built, with the files
   of the build; its figures are unchanged.
 
+### Removed
+- `.github/dependabot.yml`: Dependabot no longer opens pull requests. Action versions are
+  updated by hand, still pinned to full commit SHAs, and the comment at the top of `ci.yml`
+  says so.
+
 ## [0.3.0] - 2026-11-25
 
 The code release made with version 0.3.0 of the dataset (published on Hugging Face and Kaggle
