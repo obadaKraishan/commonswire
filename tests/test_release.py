@@ -495,12 +495,33 @@ def test_the_series_0_3_card_covers_languages_licenses_rules_and_how_to_cite(tmp
     order = [removals.index(x) for x in ("**At the source.**", "**On request.**", "**Earlier")]
     assert order == sorted(order) and removals.index("**Earlier") < removals.index("**Your copy")
     cite = text[text.index("## How to cite") :]
+    # The paper first (its identifier and address), then the data set and its version, the
+    # Zenodo sentence and the newsrooms' credit request.
+    assert cite.split("\n", 2)[1] == citation.PAPER_FIRST
     order = [
         cite.index(x)
-        for x in ("*CommonsWire: A full-text", "@misc{", "10.5281/zenodo", "credit_line")
+        for x in (
+            "arXiv:2612.05772",
+            "@misc{kraishan2026commonswirepaper,",
+            "https://arxiv.org/abs/2612.05772",
+            citation.DATASET_NEXT,
+            "*CommonsWire: A full-text",
+            "@misc{kraishan2026commonswire,",
+            "10.5281/zenodo",
+            "credit_line",
+        )
     ]
     assert order == sorted(order)
+    assert citation.paper_apa() in " ".join(cite.split())
     assert citation.apa("9.9.0") in " ".join(cite.split())
+    # The arXiv address in the card's text links the dataset to the paper on the Hub.
+    assert (
+        "- **Paper:** the data paper, which describes version 0.3.0: "
+        "https://arxiv.org/abs/2612.05772" in flat
+    )
+    about = text[: text.index("## What it is, and what it is not")]
+    assert about.index("- **Code and source registry:**") < about.index("- **Paper:**")
+    assert about.index("- **Paper:**") < about.index("- **How to cite:**")
     assert raw_html(text) == []
     assert "Alpha News's" not in text and "(English)'s" not in text
     for leftover in ("{_n(", "{f[", "{release", "{HF_", "{citation", "{chr(", "type: ignore"):
@@ -739,6 +760,7 @@ def test_kaggle_metadata_describes_files_columns_provenance_and_frequency(tmp_pa
     import struct
     import zlib
 
+    from commonswire import citation
     from commonswire.release import columns
     from commonswire.release_pack import (
         INDEX_COLUMNS,
@@ -767,7 +789,14 @@ def test_kaggle_metadata_describes_files_columns_provenance_and_frequency(tmp_pa
     assert heads[:3] == ["## Start here", "## About this version", "## How to cite"]
     assert "## What is inside" in heads
     cite = desc[desc.index("## How to cite") :].split("\n", 2)[2]
-    assert cite.startswith("Kraishan, O. (2026). *CommonsWire: A full-text corpus")
+    # The paper first, then the data set and its version.
+    assert cite.startswith(citation.PAPER_FIRST + "\n\n" + citation.paper_apa() + "\n\n")
+    assert cite.index("@misc{kraishan2026commonswirepaper,") < cite.index(citation.DATASET_NEXT)
+    assert cite.index(citation.DATASET_NEXT) < cite.index(citation.apa("9.9.0"))
+    assert (
+        "- The data paper (arXiv:2612.05772): https://arxiv.org/abs/2612.05772"
+        in desc[desc.index("## Links") :]
+    )
     assert len(desc) <= rel_pack.DESCRIPTION_MAX and "config_name" not in desc
     assert "`commonswire-by.parquet`: Articles under CC BY 4.0, one row each" in desc
     # What a removal does to earlier versions, worded for Kaggle, before the contact lines.
@@ -851,6 +880,42 @@ preferred-citation:
             "relation Zenodo does not know",
         ),
         ({"license": "MIT"}, "the license ('mit') differs from CITATION.cff"),
+        (
+            {
+                "related_identifiers": [
+                    *GOOD_ZENODO["related_identifiers"],
+                    {
+                        "identifier": "10.1234/invented.5678",
+                        "relation": "isDescribedBy",
+                        "resource_type": "publication-preprint",
+                        "scheme": "doi",
+                    },
+                ]
+            },
+            None,
+        ),
+        (
+            {
+                "related_identifiers": [
+                    *GOOD_ZENODO["related_identifiers"],
+                    {
+                        "identifier": "https://doi.org/10.1234/x",
+                        "relation": "isDescribedBy",
+                        "scheme": "doi",
+                    },
+                ]
+            },
+            "is not a bare DOI",
+        ),
+        (
+            {
+                "related_identifiers": [
+                    *GOOD_ZENODO["related_identifiers"],
+                    {"identifier": "10.1234/x", "relation": "isDescribedBy", "scheme": "url"},
+                ]
+            },
+            "is not an https link",
+        ),
         ({"license": ""}, "license is missing"),
         (
             {"creators": [{**GOOD_ZENODO["creators"][0], "orcid": "0000-0000-0000-0000"}]},
@@ -884,6 +949,16 @@ def test_the_repositorys_own_zenodo_json_and_citation_agree():
     from commonswire._paths import repo_root
 
     assert rel_pack.check_zenodo_json(repo_root()) == []
+    # The record is described by the data paper (Zenodo's relation for it, the DOI bare).
+    meta = json.loads((repo_root() / ".zenodo.json").read_text(encoding="utf-8"))
+    related = meta["related_identifiers"]
+    assert {
+        "identifier": "10.48550/arXiv.2612.05772",
+        "relation": "isDescribedBy",
+        "resource_type": "publication-preprint",
+        "scheme": "doi",
+    } in related
+    assert [r["relation"] for r in related].count("isSupplementTo") == 2
 
 
 def test_archive_leaves_out_the_request_log_and_needs_zenodo_json(tmp_path):

@@ -1,7 +1,7 @@
 # Zenodo archives each GitHub release of this repository from .zenodo.json (which it reads in
 # place of this file); the DOI below stands for all versions and resolves to the latest.
 cff-version: 1.2.0
-message: "If you use CommonsWire, please cite the dataset as below, and credit the newsrooms as each row asks."
+message: "If you use CommonsWire, please cite the paper as below. To name the exact data you used, also cite the dataset and its version (under references), and credit the newsrooms as each row asks."
 type: software
 title: "CommonsWire: code and source registry, no article text"
 abstract: >-
@@ -36,15 +36,33 @@ keywords:
   - source registry
   - open licenses
 preferred-citation:
-  type: data
-  title: "CommonsWire: A full-text corpus of openly licensed news"
-  version: "0.3.0"
-  date-released: "2026-11-25"
+  type: article
+  title: "CommonsWire: A Maintained, Rights-Checked Corpus of Openly Licensed News in 50 Languages"
   authors:
     - family-names: Kraishan
       given-names: Obada
       affiliation: "College of Media and Communication, Texas Tech University"
       orcid: "https://orcid.org/0009-0007-7180-8620"
-  publisher:
-    name: "Hugging Face"
-  url: "https://huggingface.co/datasets/obadakr/commonswire"
+  year: 2026
+  date-published: "2026-12-03"
+  status: preprint
+  journal: "arXiv"
+  doi: 10.48550/arXiv.2612.05772
+  url: "https://arxiv.org/abs/2612.05772"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.05772"
+      description: "The paper on arXiv (primary class cs.CL)"
+references:
+  - type: data
+    title: "CommonsWire: A full-text corpus of openly licensed news"
+    version: "0.3.0"
+    date-released: "2026-11-25"
+    authors:
+      - family-names: Kraishan
+        given-names: Obada
+        affiliation: "College of Media and Communication, Texas Tech University"
+        orcid: "https://orcid.org/0009-0007-7180-8620"
+    publisher:
+      name: "Hugging Face"
+    url: "https://huggingface.co/datasets/obadakr/commonswire"
