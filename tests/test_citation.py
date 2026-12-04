@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+
+import pytest
 
 from commonswire import citation
 
@@ -51,10 +54,61 @@ def test_the_papers_apa_citation_and_bibtex_entry():
 
 def test_citation_cff_and_zenodo_json_carry_the_orcid_and_the_title():
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    assert cff.count(f'orcid: "{citation.ORCID}"') == 2  # the software and the data set
-    preferred = cff[cff.index("preferred-citation:") :]
-    assert f'title: "{citation.TITLE}"' in preferred
-    assert f'url: "{citation.HF_URL}"' in preferred
+    # The software, the paper and the data set.
+    assert cff.count(f'orcid: "{citation.ORCID}"') == 3
+    preferred = cff[cff.index("preferred-citation:") : cff.index("references:")]
+    assert f'title: "{citation.PAPER_TITLE}"' in preferred
+    assert f"doi: {citation.PAPER_DOI}" in preferred
+    assert f'url: "{citation.PAPER_URL}"' in preferred
+    assert f'value: "arXiv:{citation.PAPER_ID}"' in preferred
+    assert "status: preprint" in preferred
+    references = cff[cff.index("references:") :]
+    assert f'title: "{citation.TITLE}"' in references
+    assert f'url: "{citation.HF_URL}"' in references
+    assert 'version: "0.3.0"' in references
     zen = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
     assert zen["creators"][0]["orcid"] == citation.ORCID.removeprefix("https://orcid.org/")
-    assert f"doi: {citation.ZENODO_ALL_VERSIONS}" in cff
+    # The software's own DOI and identifiers stay.
+    assert f"doi: {citation.ZENODO_ALL_VERSIONS}" in cff[: cff.index("preferred-citation:")]
+    assert "value: 10.5281/zenodo.24540438" in cff
+
+
+def test_citation_cff_parses():
+    yaml = pytest.importorskip("yaml")  # in the publish group, not the dev group
+    cff = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert cff["cff-version"] == "1.2.0" and cff["type"] == "software"
+    paper = cff["preferred-citation"]
+    assert paper["type"] == "article" and paper["title"] == citation.PAPER_TITLE
+    assert paper["doi"] == citation.PAPER_DOI and paper["year"] == citation.PAPER_YEAR
+    assert paper["authors"][0]["orcid"] == citation.ORCID
+    [data] = cff["references"]
+    assert data["type"] == "data" and data["title"] == citation.TITLE
+    assert data["url"] == citation.HF_URL and data["version"] == "0.3.0"
+    assert cff["doi"] == citation.ZENODO_ALL_VERSIONS
+
+
+def test_the_readme_cites_the_paper_first():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    cite = readme[readme.index("## How to cite") :].split("\n## ", 1)[0]
+    assert cite.split("\n")[1] == citation.PAPER_FIRST
+    # The quoted citations read as one line each: no "> " marks, no <> around addresses.
+    quoted = " ".join(
+        re.sub(r"<(https://[^>]+)>", r"\1", x.removeprefix("> "))
+        for x in cite.splitlines()
+        if x.startswith("> ")
+    )
+    assert citation.paper_apa() in quoted and citation.apa("0.3.0") in quoted
+    order = [
+        cite.index(x)
+        for x in (
+            "(arXiv:2612.05772)",
+            citation.paper_bibtex(),
+            citation.DATASET_NEXT,
+            "*CommonsWire: A full-text corpus of openly licensed news*",
+            citation.ZENODO_ALL_VERSIONS,
+            "credit_line",
+        )
+    ]
+    assert order == sorted(order)
+    badges = readme.split("\n\n", 2)[1]
+    assert citation.PAPER_URL in badges and citation.ZENODO_ALL_VERSIONS in badges
