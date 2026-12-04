@@ -43,6 +43,7 @@ commonswire = "commonswire.cli:main"
 Repository = "https://github.com/obadaKraishan/commonswire"
 Issues = "https://github.com/obadaKraishan/commonswire/issues"
 Changelog = "https://github.com/obadaKraishan/commonswire/blob/main/CHANGELOG.md"
+Paper = "https://arxiv.org/abs/2612.05772"
 
 [project.optional-dependencies]
 corpus = [
