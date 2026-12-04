@@ -495,12 +495,33 @@ def test_the_series_0_3_card_covers_languages_licenses_rules_and_how_to_cite(tmp
     order = [removals.index(x) for x in ("**At the source.**", "**On request.**", "**Earlier")]
     assert order == sorted(order) and removals.index("**Earlier") < removals.index("**Your copy")
     cite = text[text.index("## How to cite") :]
+    # The paper first (its identifier and address), then the data set and its version, the
+    # Zenodo sentence and the newsrooms' credit request.
+    assert cite.split("\n", 2)[1] == citation.PAPER_FIRST
     order = [
         cite.index(x)
-        for x in ("*CommonsWire: A full-text", "@misc{", "10.5281/zenodo", "credit_line")
+        for x in (
+            "arXiv:2612.05772",
+            "@misc{kraishan2026commonswirepaper,",
+            "https://arxiv.org/abs/2612.05772",
+            citation.DATASET_NEXT,
+            "*CommonsWire: A full-text",
+            "@misc{kraishan2026commonswire,",
+            "10.5281/zenodo",
+            "credit_line",
+        )
     ]
     assert order == sorted(order)
+    assert citation.paper_apa() in " ".join(cite.split())
     assert citation.apa("9.9.0") in " ".join(cite.split())
+    # The arXiv address in the card's text links the dataset to the paper on the Hub.
+    assert (
+        "- **Paper:** the data paper, which describes version 0.3.0: "
+        "https://arxiv.org/abs/2612.05772" in flat
+    )
+    about = text[: text.index("## What it is, and what it is not")]
+    assert about.index("- **Code and source registry:**") < about.index("- **Paper:**")
+    assert about.index("- **Paper:**") < about.index("- **How to cite:**")
     assert raw_html(text) == []
     assert "Alpha News's" not in text and "(English)'s" not in text
     for leftover in ("{_n(", "{f[", "{release", "{HF_", "{citation", "{chr(", "type: ignore"):

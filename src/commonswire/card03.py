@@ -412,6 +412,13 @@ def card(
     largest_block = largest_line + "\n" if largest_line else ""
     wikinews_block = wikinews_line + "\n" if wikinews_line else ""
     pub_table = "\n".join(pub_lines)
+    paper_first = _wrap(citation.PAPER_FIRST)
+    paper_apa = _wrap(citation.paper_apa())
+    paper_bib = citation.paper_bibtex()
+    paper_bullet = _wrap(
+        f"- **Paper:** the data paper, which describes version 0.3.0: {citation.PAPER_URL}"
+    )
+    dataset_next = _wrap(citation.DATASET_NEXT)
     cite_apa = _wrap(citation.apa(release.version))
     cite_bib = citation.bibtex(release.version)
     cite_doi = _wrap(citation.software_sentence())
@@ -454,6 +461,7 @@ and the credit line its publisher asks for.
 {license_bullet}
 - **Mirror:** the same files on Kaggle, {citation.KAGGLE_URL}
 - **Code and source registry:** {citation.REPO} (Apache-2.0).
+{paper_bullet}
 - **How to cite:** see "How to cite" at the end.
 
 CommonsWire is not affiliated with, endorsed by or sponsored by any of the newsrooms whose
@@ -620,7 +628,15 @@ publication time, without text. `changes.csv` records, for every article and ver
   [Community tab]({COMMUNITY}) (a free Hugging Face account).
 
 ## How to cite
-Please cite the version you used:
+{paper_first}
+
+{paper_apa}
+
+```bibtex
+{paper_bib}
+```
+
+{dataset_next}
 
 {cite_apa}
 
