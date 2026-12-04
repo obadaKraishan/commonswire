@@ -401,8 +401,9 @@ def kaggle_description(
     kaggle_csv: dict[str, int | None] | None = None,
 ) -> str:
     """The Kaggle page's description (series 0.3 on): Markdown with headings, "How to cite"
-    near the top (opening with the data set's citation), and the card's own sections on what
-    it is, the licenses, the limits and contact lifted word for word. The full card is on
+    near the top (opening with the paper, then the data set's citation), and the card's own
+    sections on what it is, the licenses, the limits and contact lifted word for word. The
+    full card is on
     Hugging Face. A version with the easy-access layer opens with "Start here" (Kaggle's file
     names; ``kaggle_csv`` says which configurations have a plain CSV) and lists the folder's
     own ``files`` (name, description)."""
@@ -443,6 +444,10 @@ def kaggle_description(
         intro,
         *start,
         "## How to cite",
+        citation.PAPER_FIRST,
+        citation.paper_apa(),
+        f"```bibtex\n{citation.paper_bibtex()}\n```",
+        citation.DATASET_NEXT,
         citation.apa(manifest["version"]),
         f"```bibtex\n{citation.bibtex(manifest['version'])}\n```",
         citation.software_sentence(),
@@ -463,6 +468,7 @@ def kaggle_description(
         _card_section(body, "Contact"),
         "## Links",
         f"- The dataset card, with every table and the rights rules of this version: {HF_URL}\n"
+        f"- The data paper (arXiv:{citation.PAPER_ID}): {citation.PAPER_URL}\n"
         f"- The code and the source registry: {REPO}\n"
         f"- The code and the registry on Zenodo: https://doi.org/{citation.ZENODO_ALL_VERSIONS}",
     ]
