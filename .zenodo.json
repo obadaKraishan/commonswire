@@ -33,6 +33,12 @@
       "relation": "isSupplementTo",
       "resource_type": "dataset",
       "scheme": "url"
+    },
+    {
+      "identifier": "10.48550/arXiv.2612.05772",
+      "relation": "isDescribedBy",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
     }
   ],
   "notes": "A new version of this record is made only for code and registry milestones, from a GitHub release. The dataset's own versions are published on Hugging Face and Kaggle."
