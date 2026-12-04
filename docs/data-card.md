@@ -1,4 +1,4 @@
-# Data card: CommonsWire 0.3.0 and 0.2.0, and the easy-access layer from 0.3.2
+# Data card: CommonsWire 0.3.0 and 0.2.0, and from 0.3.2 the easy-access layer and the paper
 
 The card in use is version 0.3.0's (published on 2026-11-25, tag `v0.3.0`): it is the second
 part of this file, "Version 0.3.0". The first part is the card of series 0.2, below.
@@ -791,3 +791,61 @@ x = x.merge(s[["source_id", "publisher"]], on="source_id", how="left")
 `publisher` (the publisher's name from `sources.csv`; a language edition takes its main site's
 name, without the language that name may carry). Stacking every article takes several gigabytes
 of memory; read one file to start small.
+
+# From version 0.3.2: the paper first in "How to cite"
+
+The data paper is on arXiv as arXiv:2612.05772 (https://arxiv.org/abs/2612.05772, DOI
+10.48550/arXiv.2612.05772, submitted on 2026-12-03); it describes version 0.3.0. From 0.3.2 the
+card's opening list (under "About this version") gains a line for it, after "Code and source
+registry":
+
+- **Paper:** the data paper, which describes version 0.3.0: https://arxiv.org/abs/2612.05772
+
+and "How to cite" asks for the paper first, then the dataset and its version (which names the
+exact data used), the Zenodo sentence and the newsrooms' credit request. Nothing was removed.
+Below is the section as the code writes it for version 0.3.2; the version line that closes the
+card follows it, as before. The Kaggle description, the workbook's Read me sheet and the
+companion's card cite the paper first in the same words; the README and `CITATION.cff` give it
+first too.
+
+### How to cite
+If you use CommonsWire, please cite the paper:
+
+Kraishan, O. (2026). *CommonsWire: A maintained, rights-checked corpus of openly licensed news
+in 50 languages* (arXiv:2612.05772). arXiv. https://doi.org/10.48550/arXiv.2612.05772
+
+```bibtex
+@misc{kraishan2026commonswirepaper,
+  author        = {Kraishan, Obada},
+  title         = {{CommonsWire}: A Maintained, Rights-Checked Corpus of Openly Licensed News in 50 Languages},
+  year          = {2026},
+  eprint        = {2612.05772},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.48550/arXiv.2612.05772},
+  url           = {https://arxiv.org/abs/2612.05772}
+}
+```
+
+To name the exact data you used, also cite the dataset and its version:
+
+Kraishan, O. (2026). *CommonsWire: A full-text corpus of openly licensed news* (Version 0.3.2)
+[Data set]. Hugging Face. https://huggingface.co/datasets/obadakr/commonswire
+
+```bibtex
+@misc{kraishan2026commonswire,
+  author    = {Kraishan, Obada},
+  title     = {{CommonsWire}: A full-text corpus of openly licensed news},
+  year      = {2026},
+  version   = {0.3.2},
+  publisher = {Hugging Face},
+  note      = {Data set},
+  url       = {https://huggingface.co/datasets/obadakr/commonswire}
+}
+```
+
+The code and the source registry that build CommonsWire (no article text) are archived on
+Zenodo: https://doi.org/10.5281/zenodo.24231835 (all versions; it resolves to the latest).
+
+Please also credit the newsrooms: keep each article's `credit_line` with any of its text you
+share, as its license asks.
