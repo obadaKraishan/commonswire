@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **The data paper is the first citation:** arXiv:2612.05772
+  (https://arxiv.org/abs/2612.05772, DOI 10.48550/arXiv.2612.05772), defined once in
+  `commonswire.citation` (its APA 7 line and its BibTeX entry, key
+  `kraishan2026commonswirepaper`). The card (from 0.3.2, with a Paper line among its opening
+  lines), the Kaggle description, the workbook's Read me sheet and the companion's card ask for
+  the paper first, then the dataset and its version, the Zenodo sentence and the newsrooms'
+  credit request; nothing was removed. `CITATION.cff` gives the paper as its preferred
+  citation and the dataset under `references`; the README has an arXiv badge; `.zenodo.json`
+  relates the next code release to the paper (`isDescribedBy`, a bare DOI with scheme `doi`,
+  which the Zenodo check now accepts); `pyproject.toml` links the paper.
 - **The easy-access layer** (`commonswire.access`, `docs/release-layout.md`), in every version
   from 0.3.2 on, written by `release build`, `release build-from` and the weekly `update`:
   - `00_start_here_sample.csv`: about a thousand articles with every column, the text
