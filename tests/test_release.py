@@ -760,6 +760,7 @@ def test_kaggle_metadata_describes_files_columns_provenance_and_frequency(tmp_pa
     import struct
     import zlib
 
+    from commonswire import citation
     from commonswire.release import columns
     from commonswire.release_pack import (
         INDEX_COLUMNS,
@@ -788,7 +789,14 @@ def test_kaggle_metadata_describes_files_columns_provenance_and_frequency(tmp_pa
     assert heads[:3] == ["## Start here", "## About this version", "## How to cite"]
     assert "## What is inside" in heads
     cite = desc[desc.index("## How to cite") :].split("\n", 2)[2]
-    assert cite.startswith("Kraishan, O. (2026). *CommonsWire: A full-text corpus")
+    # The paper first, then the data set and its version.
+    assert cite.startswith(citation.PAPER_FIRST + "\n\n" + citation.paper_apa() + "\n\n")
+    assert cite.index("@misc{kraishan2026commonswirepaper,") < cite.index(citation.DATASET_NEXT)
+    assert cite.index(citation.DATASET_NEXT) < cite.index(citation.apa("9.9.0"))
+    assert (
+        "- The data paper (arXiv:2612.05772): https://arxiv.org/abs/2612.05772"
+        in desc[desc.index("## Links") :]
+    )
     assert len(desc) <= rel_pack.DESCRIPTION_MAX and "config_name" not in desc
     assert "`commonswire-by.parquet`: Articles under CC BY 4.0, one row each" in desc
     # What a removal does to earlier versions, worded for Kaggle, before the contact lines.
