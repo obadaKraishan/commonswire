@@ -13,7 +13,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from commonswire import access, xlsx
+from commonswire import access, citation, xlsx
 from commonswire import release as rel
 from commonswire.card03 import short_text_lines
 from commonswire.cli import main
@@ -154,7 +154,18 @@ def test_a_version_carries_the_layer_and_passes_its_checks(tmp_path, series, eve
     assert sheet_names(book) == ["Read me", "Sample", "Fields"]
     got = sheet_rows(book, 2)
     assert got[0] == [*cols, access.CUT_FLAG] and len(got) == rows + 1
-    assert "a uniform random sample" in " ".join(x[0] for x in sheet_rows(book, 1) if x)
+    read_me = [x[0] for x in sheet_rows(book, 1) if x]
+    assert "a uniform random sample" in " ".join(read_me)
+    # How to cite: the paper first, then the data set and its version.
+    cite = read_me[read_me.index("How to cite:") :]
+    assert cite == [
+        "How to cite:",
+        citation.PAPER_FIRST,
+        citation.paper_apa(markdown=False),
+        citation.DATASET_NEXT,
+        citation.apa("9.9.0", markdown=False),
+    ]
+    assert "arXiv:2612.05772" in cite[2] and "https://doi.org/10.48550/arXiv.2612.05772" in cite[2]
 
     code = list(csv.reader(io.StringIO((out / access.CODEBOOK_FILE).read_text())))
     assert code[0] == list(access.CODEBOOK_HEADER)

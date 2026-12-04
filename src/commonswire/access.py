@@ -381,6 +381,9 @@ def read_me_rows(version: str, info: Mapping[str, Any]) -> list[list[str]]:
         [f"Code and the source registry: {citation.REPO}"],
         [""],
         ["How to cite:"],
+        [citation.PAPER_FIRST],
+        [citation.paper_apa(markdown=False)],
+        [citation.DATASET_NEXT],
         [citation.apa(version, markdown=False)],
     ]
 
