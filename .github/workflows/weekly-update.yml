@@ -11,8 +11,8 @@ name: Weekly update
 # updated by hand (kaggle-mirror.yml says why). Setting DELIVERY_ENABLED to "false" makes
 # every run a dry run again (it uploads nothing and opens no pull request and no issue).
 #
-# Every action is pinned to a full commit SHA (the comment gives the version); Dependabot
-# proposes updates. No job runs on pull requests, so a pull request from a fork never reaches
+# Every action is pinned to a full commit SHA (the comment gives the version); versions are
+# updated by hand. No job runs on pull requests, so a pull request from a fork never reaches
 # this workflow or its secrets. Logs and the job summary carry counts, ids and hosts only:
 # nothing here uploads an artifact (a public repository's artifacts can be downloaded).
 
