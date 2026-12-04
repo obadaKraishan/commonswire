@@ -766,7 +766,12 @@ def check_zenodo_json(repo: Path) -> list[str]:
         if not isinstance(r, dict) or r.get("relation") not in ZENODO_RELATIONS:
             problems.append(f"{path}: related identifier {n} has a relation Zenodo does not know")
             continue
-        if not str(r.get("identifier", "")).startswith("https://"):
+        ident = str(r.get("identifier", ""))
+        if r.get("scheme") == "doi":
+            # A DOI is given bare, as Zenodo's own GitHub example does ("10.1234/...").
+            if not re.fullmatch(r"10\.\d{4,9}/\S+", ident):
+                problems.append(f"{path}: related identifier {n} is not a bare DOI (10.NNNN/...)")
+        elif not ident.startswith("https://"):
             problems.append(f"{path}: related identifier {n} is not an https link")
         links.add(r.get("identifier"))
     for url, what in ((HF_URL, "the Hugging Face dataset"), (KAGGLE_URL, "the Kaggle mirror")):

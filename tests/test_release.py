@@ -880,6 +880,42 @@ preferred-citation:
             "relation Zenodo does not know",
         ),
         ({"license": "MIT"}, "the license ('mit') differs from CITATION.cff"),
+        (
+            {
+                "related_identifiers": [
+                    *GOOD_ZENODO["related_identifiers"],
+                    {
+                        "identifier": "10.1234/invented.5678",
+                        "relation": "isDescribedBy",
+                        "resource_type": "publication-preprint",
+                        "scheme": "doi",
+                    },
+                ]
+            },
+            None,
+        ),
+        (
+            {
+                "related_identifiers": [
+                    *GOOD_ZENODO["related_identifiers"],
+                    {
+                        "identifier": "https://doi.org/10.1234/x",
+                        "relation": "isDescribedBy",
+                        "scheme": "doi",
+                    },
+                ]
+            },
+            "is not a bare DOI",
+        ),
+        (
+            {
+                "related_identifiers": [
+                    *GOOD_ZENODO["related_identifiers"],
+                    {"identifier": "10.1234/x", "relation": "isDescribedBy", "scheme": "url"},
+                ]
+            },
+            "is not an https link",
+        ),
         ({"license": ""}, "license is missing"),
         (
             {"creators": [{**GOOD_ZENODO["creators"][0], "orcid": "0000-0000-0000-0000"}]},
@@ -913,6 +949,16 @@ def test_the_repositorys_own_zenodo_json_and_citation_agree():
     from commonswire._paths import repo_root
 
     assert rel_pack.check_zenodo_json(repo_root()) == []
+    # The record is described by the data paper (Zenodo's relation for it, the DOI bare).
+    meta = json.loads((repo_root() / ".zenodo.json").read_text(encoding="utf-8"))
+    related = meta["related_identifiers"]
+    assert {
+        "identifier": "10.48550/arXiv.2612.05772",
+        "relation": "isDescribedBy",
+        "resource_type": "publication-preprint",
+        "scheme": "doi",
+    } in related
+    assert [r["relation"] for r in related].count("isSupplementTo") == 2
 
 
 def test_archive_leaves_out_the_request_log_and_needs_zenodo_json(tmp_path):
