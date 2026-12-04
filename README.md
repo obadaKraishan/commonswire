@@ -1,6 +1,7 @@
 # CommonsWire
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24231835.svg)](https://doi.org/10.5281/zenodo.24231835)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.05772-b31b1b.svg)](https://arxiv.org/abs/2612.05772)
 
 CommonsWire is a full-text corpus of news that may legally be redistributed. It collects
 articles only from sources whose own pages allow their text to be shared unchanged (public
@@ -115,8 +116,25 @@ uv run commonswire update --from data/release/0.2.0 --out data/release/0.2.1 --d
 ```
 
 ## How to cite
-Please cite the version of the dataset you used, and credit the newsrooms as each row's
-`credit_line` asks:
+If you use CommonsWire, please cite the paper:
+
+> Kraishan, O. (2026). *CommonsWire: A maintained, rights-checked corpus of openly licensed
+> news in 50 languages* (arXiv:2612.05772). arXiv. <https://doi.org/10.48550/arXiv.2612.05772>
+
+```bibtex
+@misc{kraishan2026commonswirepaper,
+  author        = {Kraishan, Obada},
+  title         = {{CommonsWire}: A Maintained, Rights-Checked Corpus of Openly Licensed News in 50 Languages},
+  year          = {2026},
+  eprint        = {2612.05772},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.48550/arXiv.2612.05772},
+  url           = {https://arxiv.org/abs/2612.05772}
+}
+```
+
+To name the exact data you used, also cite the dataset and its version:
 
 > Kraishan, O. (2026). *CommonsWire: A full-text corpus of openly licensed news* (Version
 > 0.3.0) [Data set]. Hugging Face. <https://huggingface.co/datasets/obadakr/commonswire>
@@ -132,7 +150,10 @@ The code and the source registry are archived on Zenodo, with no article text:
 This DOI stands for all versions and resolves to the latest; each version also has its own DOI,
 listed on the Zenodo record. Version 0.3.0's is
 <https://doi.org/10.5281/zenodo.24540438>. GitHub's "Cite this repository" reads
-`CITATION.cff`.
+`CITATION.cff`, which gives the paper first and the dataset under its references.
+
+Please also credit the newsrooms: keep each article's `credit_line` with any of its text you
+share, as its license asks.
 
 ## Takedowns and corrections
 Publishers, writers and people named in an article can ask for it to be removed or corrected
