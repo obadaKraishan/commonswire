@@ -533,6 +533,31 @@ def test_card_names_no_kind_it_does_not_hold():
     assert "- Collected from 2026-11-30 to 2026-12-07." in text
 
 
+def test_card_cites_the_paper_first():
+    from commonswire import citation
+
+    info = {
+        "version": "0.1.3",
+        "rows": 12,
+        "rows_by_kind": {"state": 12},
+        "sources_by_kind": {"state": 2},
+        "first_pull": "2026-11-30",
+        "last_pull": "2026-12-07",
+        "left_out": {},
+        "third_party_dropped": 0,
+        "windows": {"min": 3.0, "median": 5.0, "max": 9.0, "feeds": 2},
+    }
+    cite = card(info).split("## How to cite\n", 1)[1].split("\n## ", 1)[0]
+    lines = [x for x in cite.splitlines() if x]
+    assert lines[:2] == [citation.PAPER_FIRST, citation.paper_apa()]
+    assert "arXiv:2612.05772" in lines[1]
+    # Then the companion with its version, and CommonsWire with its Zenodo DOI, as before.
+    assert lines[2].startswith("To name the exact data you used, also cite the companion")
+    assert "(Version 0.1.3) [Data set]" in lines[3]
+    assert "obadakr/commonswire-nc-nd" in lines[3]
+    assert "https://doi.org/10.5281/zenodo.24231835" in lines[4]
+
+
 # ---------------------------------------------------------------- the commands
 
 
